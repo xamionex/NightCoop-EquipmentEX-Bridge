@@ -1,0 +1,3 @@
+photo_live_pause_all = on
+photo_double_place = off
+photo_double_respawn = off

@@ -17,6 +17,8 @@ python native-patch/verify_native_port.py PATH_TO_STOCK_NIGHTCOOP_DLL
 
 Repository users should prefix both paths with `src/`. The recipe accepts only the exact official 0.2.2 2.5 input hash, verifies every original byte range and the final hash, adds the executable `.ewex` section and writes a NEW output file. It does not install anything. The verification script reproduces the output in memory and checks the PE section table, patch sites and 54 slot names. Close the game, back up the existing DLL, manually copy the generated DLL into `red4ext/plugins/NightCoop/` as `NightCoop.dll`, and extract the source bundle's `r6` and `bin` folders into the game. Developers can also apply the JSON patch recipe through their own tooling.
 
+**Runtime package build:** `python3 build_mod_package.py --stock-dll PATH_TO_STOCK_NIGHTCOOP_DLL --visor-archive PATH_TO_EW_PSYVISOR_FPP.archive --output dist/NightCoop-EquipmentEX-Bridge-v1.31.zip` builds the Vortex/Amethyst ZIP from the checked-in source. The visor archive comes from the v1.30 bridge package or an existing installation. The output is a release artifact and is not committed. The tested v1.31 ZIP is attached to the GitHub release; the repository itself remains source-only.
+
 The modified Equipment-EX files are based on the installed **1.3.3** scripts. Allow the port's `EquipmentEx.reds` and `EquipmentEx.Global.reds` to win over Equipment-EX's copies; keep the rest of the normal Equipment-EX installation. Do not apply the native offsets to any other NightCoop build.
 
 Merge these three settings into your existing `red4ext/plugins/NightCoop/switches.txt`; the source bundle deliberately does not replace your personal switches file:

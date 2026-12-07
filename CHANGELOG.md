@@ -9,7 +9,7 @@
 - Add the 1.3.3 delayed-callback guards and the read-only configured-item helper.
 - Update the photo REDS to v5.7 and the Lua controller to v5.6, including `pose_refresh.lua` photo-edit notifications and per-entry slot recovery.
 - Keep the normal ArchiveXL 1.28.13 installation. Retire the older ArchiveXL 1.28.6 guard DLL.
-- Check in the source tree and add a deterministic source bundle builder. The repository itself remains source-only.
+- Check in the source tree and add deterministic source bundle and runtime package builders. The repository itself remains source-only; the tested runtime ZIP is a release artifact.
 - Static native and Lua checks pass. Live co-op passed on 2026-12-07: both bridge mods registered for the peer, redscript compiled, 65 exact slot maps arrived and no new crash was observed. Photo accessory completeness and the specific curly-apostrophe pose case remain experimental.
 
 ## v1.30 / NightCoop 0.2.1 baseline
