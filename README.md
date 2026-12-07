@@ -1,18 +1,25 @@
 # EulaliaWorks NightCoop / Equipment-EX port
 
-Current snapshot: Cyberpunk 2077 **2.5**, NightCoop **0.2.0 beta**, native **R3**, photo receiver **v5.1**, photo attachment candidate **v5.4**.
+Current snapshot: Cyberpunk 2077 **2.5**, NightCoop **0.2.2-beta** (protocol 201), bridge package **v1.31**, native **0.2.2 port**, photo REDS **v5.7** / Lua **v5.6**, Equipment-EX **1.3.3**.
 
-The normal Equipment-EX outfit bridge has been confirmed working in co-op by Eulalia. Hair and pose synchronization have also been confirmed in the tested setup. **Complete photo-mode EX/facial-accessory visibility is still experimental.** The latest v5.4 spider-accessory correction compiled but has not been visually verified. This is a development release, not a claim that every photo attachment is fixed.
+The normal Equipment-EX outfit bridge has been confirmed working in co-op on the earlier NightCoop baseline and the 0.2.2 port passed a live co-op test on 2026-12-07. Hair and pose synchronization have also been confirmed in the tested setup. **Complete photo-mode EX/facial-accessory visibility is still experimental.** The v5.7 photo path received exact slot maps in the live test, but not every attachment has been visually verified. This is a development release, not a claim that every photo attachment is fixed.
 
-The port reads Equipment-EX's configured outfit rather than relying on whichever visual ItemObject happens to exist under the active camera. It preserves full item identity, prefers a recognized final EX placement slot, transmits exact photo slot mappings through the SDK, and keeps verified remote photo actors simulating while the world remains frozen. R3 also corrects a captured UTF-8 pose-name crash.
+The port reads Equipment-EX's configured outfit rather than relying on whichever visual ItemObject happens to exist under the active camera. It preserves full item identity, prefers a recognized final EX placement slot, transmits exact photo slot mappings through the SDK, keeps verified remote photo actors simulating while the world remains frozen, and refreshes attachment state after debounced photo-edit notifications. The carried-over native correction still fixes the captured UTF-8 pose-name crash.
 
-**Install requirements:** install the normal NightCoop 0.2.0 build for game 2.5, Equipment-EX 1.2.10 and their dependencies first. This snapshot uses RED4ext, redscript, ArchiveXL, TweakXL, Codeware and Cyber Engine Tweaks. Keep cosmetic mods and their dependencies consistent between participants. Install this port on every participating PC. It does not contain or transfer cosmetic assets.
+**Install requirements:** install the normal NightCoop **0.2.2-beta** build for game 2.5, Equipment-EX **1.3.3**, ArchiveXL **1.28.13**, and their dependencies first. This snapshot uses RED4ext, redscript, ArchiveXL, TweakXL, Codeware and Cyber Engine Tweaks. Keep cosmetic mods and their dependencies consistent between participants. Install this port on every participating PC. It does not contain or transfer cosmetic assets.
 
-**Full runtime ZIP:** `NightCoop-EEX-Photo-Current-R3-v5.4.zip` includes the exact patched NightCoop DLL plus the current modified scripts. Close the game, back up the files you are replacing, extract into the active Cyberpunk 2077 folder, and replace matching files. Restart every participant's game. This is an overlay for an existing normal EEX/NightCoop installation, not a full dependency installer.
+**Source bundle:** `python3 build_source_zip.py` generates `NightCoop-EEX-Photo-Port-Source-v5.7-0.2.2.zip` locally from the checked-in source tree. The repository itself is source-only and does not commit the ZIP. The generated bundle places the recipe at `native-patch/`; the repository keeps the same files under `src/native-patch/`. With Python 3, from the generated bundle, run:
 
-**Public source ZIP:** `NightCoop-EEX-Photo-Port-Source-v5.4.zip` contains the scripts and native patch recipe, but no NightCoop runtime DLL. With Python 3, run `python native-patch/apply_native_patch.py PATH_TO_STOCK_NIGHTCOOP_DLL --output NightCoop-R3.dll`. It accepts only the exact official input hash, verifies original bytes and the final hash, and writes a NEW output file. It does not install anything. Close the game, back up the existing DLL, manually copy the generated DLL into `red4ext/plugins/NightCoop/` as `NightCoop.dll`, and extract the source ZIP's `r6` and `bin` folders into the game. Developers can also apply the JSON patch recipe through their own tooling.
+```sh
+python native-patch/apply_native_patch.py PATH_TO_STOCK_NIGHTCOOP_DLL --output NightCoop-0.2.2.dll
+python native-patch/verify_native_port.py PATH_TO_STOCK_NIGHTCOOP_DLL
+```
 
-Merge these three settings into your existing `red4ext/plugins/NightCoop/switches.txt`; the package deliberately does not replace your personal switches file:
+Repository users should prefix both paths with `src/`. The recipe accepts only the exact official 0.2.2 2.5 input hash, verifies every original byte range and the final hash, adds the executable `.ewex` section and writes a NEW output file. It does not install anything. The verification script reproduces the output in memory and checks the PE section table, patch sites and 54 slot names. Close the game, back up the existing DLL, manually copy the generated DLL into `red4ext/plugins/NightCoop/` as `NightCoop.dll`, and extract the source bundle's `r6` and `bin` folders into the game. Developers can also apply the JSON patch recipe through their own tooling.
+
+The modified Equipment-EX files are based on the installed **1.3.3** scripts. Allow the port's `EquipmentEx.reds` and `EquipmentEx.Global.reds` to win over Equipment-EX's copies; keep the rest of the normal Equipment-EX installation. Do not apply the native offsets to any other NightCoop build.
+
+Merge these three settings into your existing `red4ext/plugins/NightCoop/switches.txt`; the source bundle deliberately does not replace your personal switches file:
 
 ```ini
 photo_live_pause_all = on
@@ -20,14 +27,16 @@ photo_double_place = off
 photo_double_respawn = off
 ```
 
-Expected patched DLL SHA256: `42F531BDF2C7E26948FFF61CACF3990EF15F5F4BB2F7A39C6684768A2045CF80`.
-Required official input DLL SHA256: `447EE81CB5200DE2B372372A5C68DD36275C7B172EEEE009F56E5D5D606C55F7`.
-Do not apply native offsets to a different NightCoop version. A newer release needs a separate port.
+Required official input DLL SHA256: `962DDC7BB525F8FE54D3E42FC29FCE4C639570C706C8493249C94F675139329E`.
+Expected patched DLL SHA256: `5EBEA7DE1D00EB12DF5C60E55F3D5E75C261E18485ACFFA42426C7E472A08B70`.
+Input size: `27265024` bytes. Patched size: `27265536` bytes.
 
-**Known limitations:** photo-mode spider/visor visibility remains unresolved until a successful v5.4 visual test. Three previously logged rejected placements involved a neck piece and two belts; v5.4 does not address those. The photo peer association is conservative but heuristic, particularly with more than two players. The protocol rejects duplicate records, so two copies of the same record in different slots are not supported. SmartFrames synchronization is not implemented. General body UV/mesh compatibility, custom animation availability and missing cosmetic assets are outside this patch.
+**ArchiveXL:** keep the normal **1.28.13** installation. The older 1.28.6 guard shipped with the v1.30 bridge is retired here because ArchiveXL 1.28.12 and 1.28.13 already include the upstream garment-mesh and appearance crash fixes. Do not replace 1.28.13 with the old guarded DLL.
 
-**Validation:** exact native reader/resolver and slot-selector harnesses: 700 and 109 cases; pose CRC harness: 515 cases; actual LuaJIT controller/protocol tests: 21 protocol cases plus clock, session, malformed-data and peer-selection checks. The latest photo script compiled with the installed scripts and SDK. Reproducing the R3 DLL from the recipe was checked byte-for-byte against the installed DLL. These tests do not establish complete in-game rendering correctness.
+**Known limitations:** photo-mode spider/visor visibility remains experimental until a successful visual test of that attachment. Photo peer association is conservative but heuristic, particularly with more than two players. The protocol rejects duplicate records, so two copies of the same record in different slots are not supported. SmartFrames synchronization is not implemented. General body UV/mesh compatibility, custom animation availability and missing cosmetic assets are outside this patch.
 
-There are no log collectors, CMD/PowerShell launchers, personal logs, save files, tattoo edits, cyberware recolors or SDK definition copies in these packages. The runtime ZIP contains a modified NightCoop core DLL; it is not a purely SDK-based addon. The public source bundle omits that DLL. The SDK license alone must not be presented as a license for the core runtime; redistribution permission for that binary has not been established here.
+**Validation:** the native recipe reproduces the patched DLL byte-for-byte from the pinned 0.2.2 2.5 input. The 0.2.2 reader, caller buffers, 54-slot selector tables and pose CRC sites were checked against the stock DLL. The Lua protocol and pose-refresh controller passed 21 LuaJIT checks. The live co-op test loaded the patched DLL, compiled the 1.3.3 EEX rebase, registered the bridge and photo mods with the peer and received 65 exact slot maps without a new error. The specific curly-apostrophe pose case remains covered by the earlier 515-case harness, not by this session. These checks still do not establish complete in-game rendering correctness.
 
-Equipment-EX is by Pavel Siberx and its MIT notice is retained. NightCoop, Cyberpunk and the modding frameworks remain their authors' work. See THIRD-PARTY.md and HOW-IT-WORKS.md. No Discord message or upload is performed by this package.
+There are no log collectors, CMD/PowerShell launchers, personal logs, save files, tattoo edits, cyberware recolors or SDK definition copies in the source bundle. The separate runtime package contains a modified NightCoop core DLL; the public source tree and generated source bundle omit that DLL. The NightCoop SDK license alone must not be presented as a license for the core runtime; redistribution permission for that binary has not been established here.
+
+Equipment-EX is by Pavel Siberx and its MIT notice is retained. NightCoop, ArchiveXL, Cyberpunk and the modding frameworks remain their authors' work. See THIRD-PARTY.md and HOW-IT-WORKS.md.

@@ -1,0 +1,13 @@
+{
+  "success": true,
+  "patch": "MOVSX to MOVZX",
+  "old_bytes": "410FBE09",
+  "new_bytes": "410FB609",
+  "rva": "0xE6DCA3",
+  "file_offset": "0xE6D0A3",
+  "affects_byte_range": "0..255",
+  "carried_from": "R3 pose-name CRC correction",
+  "live_coop_tested": false,
+  "live_coop_session": true,
+  "specific_pose_case_tested": false
+}

@@ -1,0 +1,19 @@
+{
+  "success": true,
+  "status": "passed in live co-op",
+  "game": "2.5",
+  "nightcoop": "0.2.2-beta",
+  "equipment_ex": "1.3.3",
+  "archive_xl": "1.28.13",
+  "redscript_log": "Compilation complete",
+  "date": "2026-12-07",
+  "script_hashes": {
+    "r6/scripts/EquipmentEx/EquipmentEx.reds": "BFEA47BA605B55F7C04B29546594B8C1C0457F9F7D87A9E41DFB694AF3CD742F",
+    "r6/scripts/EquipmentEx/EquipmentEx.Global.reds": "7A585FAAE4C93A6A5C322A378ECE65FA8BA4E44E9377910C66F6ACC4C03292C5",
+    "r6/scripts/NightCoopEEXSdk.reds": "D70DDE250027870732CFC49E43ECB33080366E9DE0129C7578C2E6BC1AFA5806",
+    "r6/scripts/NightCoopPhotoEquipmentEx.reds": "A198522A126FE6FB8843DB24A3BB1E5AAFDA7FC8756DEE706D59B0641E6D1B1D",
+    "bin/x64/plugins/cyber_engine_tweaks/mods/NightCoopPhotoHairClock/init.lua": "4D83FD5AFD49A56622D16E46482C8088455562D84C1DC5F897247060FA82165B",
+    "bin/x64/plugins/cyber_engine_tweaks/mods/NightCoopPhotoHairClock/protocol.lua": "3878CA8DA235A742ED34B5615B7BC4A21C98CA2AB2CC2D9F08E7F38F49B75575",
+    "bin/x64/plugins/cyber_engine_tweaks/mods/NightCoopPhotoHairClock/pose_refresh.lua": "C5C28E53E235FB4815505DD8A283CAE092459194962457581E565620210FF5FC"
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "success": true,
+  "date": "2026-12-07",
+  "deployed_dll_sha256": "5EBEA7DE1D00EB12DF5C60E55F3D5E75C261E18485ACFFA42426C7E472A08B70",
+  "nightcoop": "0.2.2-beta protocol 201",
+  "equipment_ex": "1.3.3",
+  "archive_xl": "1.28.13",
+  "bridge_registration": "eulaliaworks.eex_bridge 0.2.2-port.1",
+  "photo_registration": "eulaliaworks.eex_photo 0.2.2-photo.5.6",
+  "peer_handshake": true,
+  "redscript_compilation": "complete",
+  "photo_slot_maps_received": 65,
+  "photo_edit_notifications": 0,
+  "new_error_observed": false,
+  "source": "nightcoop.log, redscript_rCURRENT.log, photo-receiver.log"
+}

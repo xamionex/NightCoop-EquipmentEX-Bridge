@@ -1,0 +1,40 @@
+# Validation
+
+## Reproducible native recipe
+
+- Input: stock NightCoop 0.2.2-beta 2.5 `NightCoop.dll`.
+- Input SHA256: `962DDC7BB525F8FE54D3E42FC29FCE4C639570C706C8493249C94F675139329E`.
+- Output SHA256: `5EBEA7DE1D00EB12DF5C60E55F3D5E75C261E18485ACFFA42426C7E472A08B70`.
+- Input size: `27265024` bytes. Output size: `27265536` bytes.
+- `apply_native_patch.py` reproduces the output byte-for-byte from the pinned input. It verifies every original range, rejects overlaps, appends the `.ewex` raw data and checks the final hash before writing.
+
+## Static native checks
+
+- Reader body at `0x1807B504D`, 205 bytes, calls `0x18013B2D0`, `0x180172320` and `0x180164930`.
+- Main caller buffer at `0x1807A978A`, validations at `0x1807A9794` and `0x1807A979F`, conversion block at `0x1807A97CE`, diagnostic read at `0x1807A98AF`.
+- Selector call at `0x1807AFF12` targets `.ewex` at `0x182D9F000`.
+- 54 slot names are present at the pointer table `0x1812AFC80`; the CRC32 table is at `0x1812AF7D0`; the table end is `0x1812AFE30`.
+- PE section table: seven sections, `.ewex` virtual size `0x70`, raw size `0x200`, raw offset `0x1A00800`, characteristics `0x60000020`.
+- Pose CRC load at file offset `0xE6D0A3` is `41 0F B6 09`.
+
+## Lua checks
+
+- LuaJIT 2.1 exercised the actual `protocol.lua` and `pose_refresh.lua` modules: 21 checks, 0 failures.
+- Covered encode/decode roundtrip, malformed payloads, duplicate slots, duplicate items, zero lengths, oversize payload, quiet gate, token generation, stale-sequence rejection and two-pass refresh scheduling.
+
+## Live co-op test
+
+- Date: 2026-12-07.
+- Deployed `NightCoop.dll` SHA256: `5EBEA7DE1D00EB12DF5C60E55F3D5E75C261E18485ACFFA42426C7E472A08B70`.
+- NightCoop log: `eulaliaworks.eex_bridge` registered as `0.2.2-port.1`; `eulaliaworks.eex_photo` registered as `0.2.2-photo.5.6`.
+- Peer handshake: peer 1 reported both bridge mods, so SDK data was routed between participants.
+- Redscript: `redscript_rCURRENT.log` reports compilation complete with the Equipment-EX 1.3.3 files and the bridge scripts.
+- Photo receiver: 65 exact slot maps received, with 2 to 7 EX items per map. No rejected payload or error entries in the tested session.
+- No new crash was observed in the tested session.
+
+## Remaining limitations
+
+- Photo accessory completeness is not proven by slot-map delivery; the spider/visor attachment remains experimental.
+- The specific curly-apostrophe pose case remains covered by the earlier 515-case harness, not by this session.
+- Photo-edit notifications were not exercised in this session (`photo-receiver.log` recorded zero NCR1 edit pulses).
+- These checks do not establish every outfit, animation, gender combination, player count or third-party mod.

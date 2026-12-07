@@ -1,0 +1,24 @@
+{
+  "success": true,
+  "source_sha256": "962DDC7BB525F8FE54D3E42FC29FCE4C639570C706C8493249C94F675139329E",
+  "patched_sha256": "5EBEA7DE1D00EB12DF5C60E55F3D5E75C261E18485ACFFA42426C7E472A08B70",
+  "source_size": 27265024,
+  "patched_size": 27265536,
+  "checks": 21,
+  "sections": 7,
+  "slot_names": 54,
+  "reader_start": "0x1807B5040",
+  "reader_body_start": "0x1807B504D",
+  "reader_calls": [
+    "0x18013B2D0",
+    "0x180172320",
+    "0x180164930"
+  ],
+  "selector_va": "0x182D9F000",
+  "slot_pointer_table": "0x1812AFC80",
+  "slot_crc_table": "0x1812AF7D0",
+  "slot_table_end": "0x1812AFE30",
+  "pose_crc_file_offset": "0xE6D0A3",
+  "live_tested": true,
+  "verification_script": "native-patch/verify_native_port.py"
+}

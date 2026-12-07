@@ -1,0 +1,22 @@
+# Changelog
+
+## v1.31.0 / source v5.7 / NightCoop 0.2.2 / Equipment-EX 1.3.3
+
+- Reproduce the configured-outfit reader for NightCoop 0.2.2-beta (game 2.5). Input SHA256 `962DDC7B...`; patched SHA256 `5EBEA7DE...`; patched size `27265536` bytes.
+- Add the executable `.ewex` 54-slot preference leaf at RVA `0x2D9F000`, with the 0.2.2 slot pointer and CRC tables.
+- Carry the unsigned UTF-8 pose-name CRC correction to 0.2.2 at file offset `0xE6D0A3`.
+- Rebase the Equipment-EX additions onto installed Equipment-EX 1.3.3 instead of replacing it with a 1.2.10 copy.
+- Add the 1.3.3 delayed-callback guards and the read-only configured-item helper.
+- Update the photo REDS to v5.7 and the Lua controller to v5.6, including `pose_refresh.lua` photo-edit notifications and per-entry slot recovery.
+- Keep the normal ArchiveXL 1.28.13 installation. Retire the older ArchiveXL 1.28.6 guard DLL.
+- Check in the source tree and add a deterministic source bundle builder. The repository itself remains source-only.
+- Static native and Lua checks pass. Live co-op passed on 2026-12-07: both bridge mods registered for the peer, redscript compiled, 65 exact slot maps arrived and no new crash was observed. Photo accessory completeness and the specific curly-apostrophe pose case remain experimental.
+
+## v1.30 / NightCoop 0.2.1 baseline
+
+- Added the item-independent ArchiveXL null-mesh guard and retained the EEX/photo/hair/pose fixes.
+- The v1.30 package remains the previous public baseline for users still on NightCoop 0.2.1 and Equipment-EX 1.2.10.
+
+## v5.4 / NightCoop 0.2.0 baseline
+
+- Configured-outfit identity, full 16-byte ItemIDs, exact EX slot mapping, vehicle refresh, photo reconciliation and the UTF-8 pose CRC correction.

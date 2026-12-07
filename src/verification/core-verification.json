@@ -1,0 +1,16 @@
+{
+  "success": true,
+  "configured_reader_reproduced": true,
+  "full_16_byte_ids": true,
+  "main_caller_buffer": "0x1807A978A",
+  "main_caller_block": "0x1807A97CE",
+  "selector_call": "0x1807AFF12",
+  "selector_leaf": "0x182D9F000",
+  "selector_table_names": 54,
+  "selector_first_last": [
+    "OutfitSlots.Head",
+    "OutfitSlots.BodyOuter"
+  ],
+  "unwind_tables_unchanged": true,
+  "live_game_tested": true
+}

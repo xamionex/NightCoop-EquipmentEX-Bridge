@@ -1,0 +1,23 @@
+{
+  "success": true,
+  "lua_runtime": "LuaJIT 2.1",
+  "checks": 21,
+  "failures": 0,
+  "modules": [
+    "bin/x64/plugins/cyber_engine_tweaks/mods/NightCoopPhotoHairClock/protocol.lua",
+    "bin/x64/plugins/cyber_engine_tweaks/mods/NightCoopPhotoHairClock/pose_refresh.lua"
+  ],
+  "covered": [
+    "encode_decode_roundtrip",
+    "malformed_payload",
+    "duplicate_slot",
+    "duplicate_item",
+    "zero_length",
+    "oversize_payload",
+    "quiet_gate",
+    "token_generation",
+    "stale_sequence",
+    "two_pass_refresh"
+  ],
+  "runtime_game_tested": true
+}

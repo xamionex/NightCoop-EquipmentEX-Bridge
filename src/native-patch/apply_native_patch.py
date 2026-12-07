@@ -1,6 +1,6 @@
-"""Reproduce the exact R3 DLL from an existing official 0.2.0 DLL.
+"""Reproduce the NightCoop 0.2.2 (game 2.5) Equipment-EX port DLL.
 
-No downloads, game discovery, installation, process access, or system changes.
+No downloads, game discovery, installation, process access or system changes.
 This writes only the explicitly named NEW output file. Python 3 standard library.
 """
 from pathlib import Path
@@ -13,6 +13,9 @@ def patched_bytes(source, recipe):
     digest = hashlib.sha256(source).hexdigest().upper()
     if digest != recipe['source_sha256']:
         raise ValueError('Wrong input DLL version/hash; no output written')
+    source_size = recipe.get('source_size')
+    if source_size is not None and len(source) != source_size:
+        raise ValueError('Wrong input DLL size; no output written')
     output = bytearray(source)
     used = set()
     for change in recipe['changes']:
@@ -27,6 +30,15 @@ def patched_bytes(source, recipe):
             raise ValueError('Overlapping patch ranges')
         used.update(positions)
         output[offset:offset + len(new)] = new
+    for append in recipe.get('append', []):
+        offset = append['offset']
+        data = bytes.fromhex(append['data'])
+        if offset != len(output):
+            raise ValueError('Appended data must continue at the current end of file')
+        output.extend(data)
+    expected_size = recipe.get('patched_size')
+    if expected_size is not None and len(output) != expected_size:
+        raise ValueError('Patched DLL size mismatch; no output written')
     if hashlib.sha256(output).hexdigest().upper() != recipe['patched_sha256']:
         raise ValueError('Patched DLL hash mismatch; no output written')
     return bytes(output)
@@ -43,4 +55,4 @@ if __name__ == '__main__':
     result = patched_bytes(args.input.read_bytes(), recipe)
     with args.output.open('xb') as stream:
         stream.write(result)
-    print('Created verified R3 DLL:', args.output)
+    print('Created verified 0.2.2 port DLL:', args.output)
