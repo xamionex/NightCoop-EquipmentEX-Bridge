@@ -1,4 +1,4 @@
-# EulaliaWorks NightCoop / Equipment-EX port
+# EulaliaWorks NightCoop-EquipmentEX-Bridge
 
 Current snapshot: Cyberpunk 2077 **2.5**, NightCoop **0.2.2-beta** (protocol 201), bridge package **v1.31**, native **0.2.2 port**, photo REDS **v5.7** / Lua **v5.6**, Equipment-EX **1.3.3**.
 
