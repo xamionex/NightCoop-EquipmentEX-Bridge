@@ -10,7 +10,7 @@ import zipfile
 
 ROOT = Path(__file__).resolve().parent
 SRC = ROOT / 'src'
-OUT = ROOT / 'NightCoop-EEX-Photo-Port-Source-v5.7-0.2.2.zip'
+OUT = ROOT / 'NightCoop-EEX-Photo-Port-Source-v5.8-0.2.2.zip'
 DOCS = ['README.md', 'HOW-IT-WORKS.md', 'THIRD-PARTY.md', 'CHANGELOG.md', 'VALIDATION.md']
 
 

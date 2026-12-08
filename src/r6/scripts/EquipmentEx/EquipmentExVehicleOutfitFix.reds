@@ -1,11 +1,23 @@
 import EquipmentEx.OutfitSystem
 
+@if(ModuleExists("WEAVE"))
+private func NightCoopReapplyVehicleOutfit(outfit: ref<OutfitSystem>) {
+    for slot in outfit.GetUsedSlots() {
+        outfit.RestoreVisualInSlot(slot);
+    }
+}
+
+@if(!ModuleExists("WEAVE"))
+private func NightCoopReapplyVehicleOutfit(outfit: ref<OutfitSystem>) {
+    outfit.ReapplyOutfitAfterVehicleChange();
+}
+
 class EEXVehicleAppearanceRefreshCallback extends DelayCallback {
     private let m_outfit: wref<OutfitSystem>;
 
     public func Call() -> Void {
         if IsDefined(this.m_outfit) && this.m_outfit.IsActive() {
-            this.m_outfit.ReapplyOutfitAfterVehicleChange();
+            NightCoopReapplyVehicleOutfit(this.m_outfit);
         }
     }
 

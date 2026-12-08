@@ -22,9 +22,26 @@
 - LuaJIT 2.1 exercised the actual `protocol.lua` and `pose_refresh.lua` modules: 21 checks, 0 failures.
 - Covered encode/decode roundtrip, malformed payloads, duplicate slots, duplicate items, zero lengths, oversize payload, quiet gate, token generation, stale-sequence rejection and two-pass refresh scheduling.
 
+## WEAVE compile test
+
+- Compiler: the game's `engine/tools/scc.exe`, run outside the game against a temporary copy of `r6/scripts` and the plugin scripts.
+- Standard mode: bridge `EquipmentEx.reds` plus Equipment-EX 1.3.3. Compilation complete.
+- WEAVE mode: WEAVE 1.6.4 `EquipmentEx.reds` plus the bridge scripts. Compilation complete.
+- The WEAVE mode uses WEAVE's public `OutfitSystem.GetEquippedItemInSlot` and `RestoreVisualInSlot`; the standard mode uses the bridge `NightCoopReadConfiguredItem` and `ReapplyOutfitAfterVehicleChange`.
+- WEAVE single-player runtime load passed on 2026-12-08: the game started and loaded an existing Equipment-EX 1.3.3 save after the Proton prefix was reset. The earlier startup access violation was a prefix issue, not the bridge.
+- WEAVE runtime co-op is pending.
+
+## WEAVE runtime load test
+
+- Date: 2026-12-08.
+- Setup: WEAVE 1.6.4 `EquipmentEx.reds`, bridge `EquipmentEx.Global.reds` and bridge scripts, Equipment-EX 1.3.3 with its dependencies.
+- Result: the game started and loaded an existing Equipment-EX 1.3.3 save. The earlier access violation at startup was caused by a stale Proton prefix and disappeared after the prefix was reset.
+- Bridge registration: `eulaliaworks.eex_bridge` `0.2.2-port.2`; photo registration `0.2.2-photo.5.6`.
+- Not tested: multiplayer outfit sync, photo slots and vehicle refresh.
+
 ## Live co-op test
 
-- Date: 2026-12-07.
+- Date: 2026-12-07. This is the v1.31 standard Equipment-EX run.
 - Deployed `NightCoop.dll` SHA256: `5EBEA7DE1D00EB12DF5C60E55F3D5E75C261E18485ACFFA42426C7E472A08B70`.
 - NightCoop log: `eulaliaworks.eex_bridge` registered as `0.2.2-port.1`; `eulaliaworks.eex_photo` registered as `0.2.2-photo.5.6`.
 - Peer handshake: peer 1 reported both bridge mods, so SDK data was routed between participants.
@@ -37,4 +54,6 @@
 - Photo accessory completeness is not proven by slot-map delivery; the spider/visor attachment remains experimental.
 - The specific curly-apostrophe pose case remains covered by the earlier 515-case harness, not by this session.
 - Photo-edit notifications were not exercised in this session (`photo-receiver.log` recorded zero NCR1 edit pulses).
+- The v1.32 WEAVE co-op path is not yet live-tested. Single-player loading an existing save passed on 2026-12-08.
+- WEAVE mode uses WEAVE's delayed-callback behavior. The NightCoop delayed-callback guards are part of the standard Equipment-EX file only.
 - These checks do not establish every outfit, animation, gender combination, player count or third-party mod.

@@ -1,5 +1,14 @@
 # Changelog
 
+## v1.32.0 / source v5.8 / NightCoop 0.2.2 / Equipment-EX 1.3.3 / WEAVE 1.6.4
+
+- Add optional WEAVE 1.6.4 support on the current Equipment-EX 1.3.3 and NightCoop 0.2.2 builds. No older mod versions are required.
+- The package FOMOD now asks whether WEAVE is installed. Standard mode installs the bridge `EquipmentEx.reds`; WEAVE mode leaves WEAVE's `EquipmentEx.reds` in place.
+- The bridge scripts detect the WEAVE module at compile time. WEAVE mode reads configured items through WEAVE's public `GetEquippedItemInSlot` and refreshes vehicles through `RestoreVisualInSlot`. Standard mode keeps the NightCoop additions in the bridge `EquipmentEx.reds`.
+- The bridge `EquipmentEx.Global.reds` remains the same in both modes for the received-photo exclusions.
+- Both modes compile with the game's redscript compiler. The v1.32 WEAVE mode loaded the game and an existing Equipment-EX 1.3.3 save on 2026-12-08; the earlier startup access violation was a Proton prefix issue, not the bridge. Co-op validation is pending.
+- The v1.31 standard co-op test remains the last live-confirmed co-op run.
+
 ## v1.31.0 / source v5.7 / NightCoop 0.2.2 / Equipment-EX 1.3.3
 
 - Reproduce the configured-outfit reader for NightCoop 0.2.2-beta (game 2.5). Input SHA256 `962DDC7B...`; patched SHA256 `5EBEA7DE...`; patched size `27265536` bytes.

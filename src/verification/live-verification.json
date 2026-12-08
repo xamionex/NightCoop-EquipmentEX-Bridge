@@ -12,5 +12,6 @@
   "photo_slot_maps_received": 65,
   "photo_edit_notifications": 0,
   "new_error_observed": false,
-  "source": "nightcoop.log, redscript_rCURRENT.log, photo-receiver.log"
+  "source": "nightcoop.log, redscript_rCURRENT.log, photo-receiver.log",
+  "weave_live_tested": false
 }

@@ -16,10 +16,11 @@ import zipfile
 ROOT = Path(__file__).resolve().parent
 SRC = ROOT / 'src'
 PACKAGING = ROOT / 'packaging'
-DEFAULT_VERSION = '1.31'
+DEFAULT_VERSION = '1.32'
 PACKAGE_PREFIX = 'EulaliaWorks NightCoop-EquipmentEX-Bridge-v'
 SWITCHES = PACKAGING / 'switches.txt'
 DOCS = ['CHANGELOG.md', 'THIRD-PARTY.md', 'VALIDATION.md']
+EEX_CORE = 'r6/scripts/EquipmentEx/EquipmentEx.reds'
 
 
 def sha256(data):
@@ -111,11 +112,12 @@ def main():
             'game': '2.5',
             'nightcoop': '0.2.2-beta',
             'equipment_ex': '1.3.3',
+            'weave': '1.6.4-optional',
             'archive_xl': '1.28.13',
             'native_port': '0.2.2',
             'source_sha256': source_hash,
             'patched_sha256': patched_hash,
-            'agent_live_tested': True,
+            'agent_live_tested': False,
             'item_specific': False,
         }
         (package / 'MANIFEST.json').write_text(json.dumps(manifest, indent=2) + '\n')
@@ -129,16 +131,43 @@ def main():
             '  <Author>EulaliaWorks</Author>\n'
             f'  <Version>{version}</Version>\n'
             '</fomod>\n')
+        required_rel = [rel for rel in payload_rel if rel != EEX_CORE]
+        eex_core_source = 'payload\\' + EEX_CORE.replace('/', '\\')
+        eex_core_destination = EEX_CORE.replace('/', '\\')
         config = [ '<?xml version="1.0" encoding="utf-8"?>',
                    '<config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" '
                    'xsi:noNamespaceSchemaLocation="http://qconsulting.ca/fo3/ModConfig5.0.xsd">',
                    f'  <moduleName>{package_name}</moduleName>',
                    '  <requiredInstallFiles>' ]
-        for rel in payload_rel:
+        for rel in required_rel:
             source = 'payload\\' + rel.replace('/', '\\')
             destination = rel.replace('/', '\\')
             config.append(f'    <file source="{source}" destination="{destination}" priority="0" />')
-        config += ['  </requiredInstallFiles>', '</config>', '']
+        config += [
+            '  </requiredInstallFiles>',
+            '  <installSteps>',
+            '    <installStep name="Equipment-EX variant">',
+            '      <optionalFileGroups>',
+            '        <group name="Which Equipment-EX setup do you use?" type="SelectExactlyOne">',
+            '          <plugins>',
+            '            <plugin name="Standard Equipment-EX (no WEAVE)">',
+            '              <description>Install the bridge copy of EquipmentEx.reds. Use this when WEAVE is not installed.</description>',
+            '              <files>',
+            f'                <file source="{eex_core_source}" destination="{eex_core_destination}" priority="0" />',
+            '              </files>',
+            '              <typeDescriptor><type name="Recommended"/></typeDescriptor>',
+            '            </plugin>',
+            '            <plugin name="WEAVE installed">',
+            '              <description>Do not install the bridge copy. Use the EquipmentEx.reds bundled with WEAVE. The bridge scripts detect WEAVE and use its public outfit API.</description>',
+            '              <files />',
+            '              <typeDescriptor><type name="Optional"/></typeDescriptor>',
+            '            </plugin>',
+            '          </plugins>',
+            '        </group>',
+            '      </optionalFileGroups>',
+            '    </installStep>',
+            '  </installSteps>',
+            '</config>', '']
         (package / 'fomod' / 'ModuleConfig.xml').write_text('\n'.join(config))
 
         output.parent.mkdir(parents=True, exist_ok=True)

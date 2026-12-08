@@ -1,7 +1,7 @@
 EulaliaWorks NightCoop-EquipmentEX-Bridge v{version}
 
-NightCoop 0.2.2-beta (protocol 201, game 2.5) Equipment-EX 1.3.3 port. This
-package contains the patched NightCoop 0.2.2 core DLL, the Equipment-EX 1.3.3
+NightCoop 0.2.2-beta (protocol 201, game 2.5), Equipment-EX 1.3.3 and optional
+WEAVE 1.6.4. This package contains the patched NightCoop 0.2.2 core DLL, the
 bridge scripts, the photo REDS v5.7 / Lua v5.6 controller and, when built with
 the visor archive, the FPP visor resource.
 
@@ -9,22 +9,32 @@ Requirements
 - Cyberpunk 2077 2.5
 - NightCoop 0.2.2-beta for game 2.5
 - Equipment-EX 1.3.3
-- ArchiveXL 1.28.13
+- ArchiveXL
 - RED4ext, redscript, TweakXL, Codeware and Cyber Engine Tweaks
+
+If you use WEAVE, install WEAVE 1.6.4 and its dependencies first:
+Inventory Adjustments Hub, Mod Settings, RedData, RedFileSystem, RedFunctions,
+Redscript Configuration Framework and Input Loader.
 
 Amethyst install
 1. Close the game.
-2. Install this ZIP in Amethyst and enable it. Disable the older v1.30 bridge
-   package first.
-3. Let this package win these conflicts:
+2. Install this ZIP in Amethyst. The FOMOD asks which Equipment-EX setup you use:
+   - Standard Equipment-EX (no WEAVE): installs the bridge copy of
+     EquipmentEx.reds.
+   - WEAVE installed: does not install the bridge copy. WEAVE's own
+     EquipmentEx.reds is used.
+3. Disable the older v1.30 bridge package.
+4. Let this package win these conflicts:
    - red4ext/plugins/NightCoop/NightCoop.dll over NightCoop 0.2.2
-   - r6/scripts/EquipmentEx/EquipmentEx.reds over Equipment-EX
    - r6/scripts/EquipmentEx/EquipmentEx.Global.reds over Equipment-EX
-4. Keep Equipment-EX 1.3.3 enabled. Its other files, including Localization,
+   In standard mode it also wins:
+   - r6/scripts/EquipmentEx/EquipmentEx.reds over Equipment-EX
+   In WEAVE mode WEAVE must win EquipmentEx.reds over Equipment-EX.
+5. Keep Equipment-EX 1.3.3 enabled. Its other files, including Localization,
    stay in place.
-5. Do not enable an older ArchiveXL 1.28.6 guard package. This package does not
-   ship ArchiveXL; the normal 1.28.13 installation stays.
-6. Deploy Mods and fully restart every participant's game.
+6. Do not enable an older ArchiveXL guard package. Keep the normal ArchiveXL
+   installation.
+7. Deploy Mods and fully restart every participant's game.
 
 switches.txt
 The package includes red4ext/plugins/NightCoop/switches.txt with the required
@@ -41,11 +51,14 @@ Patched SHA256: {patched_sha256}
 Do not apply this package over NightCoop 2.31 or another build.
 
 Status
-The 2026-12-07 live co-op test passed: both bridge mods registered for the
-peer, redscript compiled, 65 exact slot maps arrived and no new crash was
-observed. Photo accessory completeness and the specific curly-apostrophe pose
-case remain experimental.
+The v1.32 scripts compile against both Equipment-EX 1.3.3 and WEAVE 1.6.4. The
+WEAVE mode loaded an existing Equipment-EX 1.3.3 save in single-player on
+2026-12-08; co-op validation is pending. The earlier v1.31 standard co-op test
+passed: both bridge mods registered for the peer, redscript compiled, 65 exact
+slot maps arrived and no new crash was observed. Photo accessory completeness
+and the specific curly-apostrophe pose case remain experimental.
 
 The package contains a modified NightCoop core DLL. It is an overlay for an
-existing NightCoop and Equipment-EX installation, not a dependency installer.
-Equipment-EX is by Pavel Siberx, MIT. Keep the normal licenses and notices.
+existing NightCoop, Equipment-EX and optional WEAVE installation, not a
+dependency installer. Equipment-EX is by Pavel Siberx, MIT. Keep the normal
+licenses and notices.

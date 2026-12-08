@@ -1,0 +1,16 @@
+{
+  "success": true,
+  "compiler": "Cyberpunk 2077 engine/tools/scc.exe",
+  "weave_version": "1.6.4",
+  "equipment_ex": "1.3.3",
+  "standard_mode_compile": true,
+  "weave_mode_compile": true,
+  "standard_mode": "bridge EquipmentEx.reds plus Equipment-EX 1.3.3",
+  "weave_mode": "WEAVE EquipmentEx.reds plus bridge scripts",
+  "weave_runtime_tested": false,
+  "weave_runtime_load_tested": true,
+  "weave_runtime_load_date": "2026-12-08",
+  "weave_runtime_load_scope": "single-player load of an existing Equipment-EX 1.3.3 save",
+  "weave_coop_tested": false,
+  "notes": "WEAVE mode loaded an existing Equipment-EX 1.3.3 save after the Proton prefix was reset. The earlier startup access violation was a prefix issue, not the bridge. Multiplayer outfit sync, photo slots and vehicle refresh are still pending. WEAVE mode uses GetEquippedItemInSlot and RestoreVisualInSlot. Standard mode uses NightCoopReadConfiguredItem and ReapplyOutfitAfterVehicleChange."
+}

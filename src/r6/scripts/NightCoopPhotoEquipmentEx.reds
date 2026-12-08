@@ -230,7 +230,7 @@ public final func NightCoopPhotoConfiguredSlots() -> array<TweakDBID> {
     let outfit = OutfitSystem.GetInstance(this.GetGame());
     if !IsDefined(outfit) || !outfit.IsActive() { return result; }
     for slot in outfit.GetOutfitSlots() {
-        let item = outfit.NightCoopReadConfiguredItem(slot);
+        let item = NightCoopReadConfiguredItemFor(outfit, slot);
         if ItemID.IsValid(item) && IsDefined(TweakDBInterface.GetClothingRecord(ItemID.GetTDBID(item))) {
             ArrayPush(result, slot);
             ArrayPush(result, ItemID.GetTDBID(item));
