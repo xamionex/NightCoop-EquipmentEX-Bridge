@@ -29,7 +29,7 @@
 - WEAVE mode: WEAVE 1.6.4 `EquipmentEx.reds` plus the bridge scripts. Compilation complete.
 - The WEAVE mode uses WEAVE's public `OutfitSystem.GetEquippedItemInSlot` and `RestoreVisualInSlot`; the standard mode uses the bridge `NightCoopReadConfiguredItem` and `ReapplyOutfitAfterVehicleChange`.
 - WEAVE single-player runtime load passed on 2026-12-08: the game started and loaded an existing Equipment-EX 1.3.3 save after the Proton prefix was reset. The earlier startup access violation was a prefix issue, not the bridge.
-- WEAVE runtime co-op is pending.
+- WEAVE runtime co-op was confirmed working by a tester on 2026-12-09.
 
 ## WEAVE runtime load test
 
@@ -37,7 +37,13 @@
 - Setup: WEAVE 1.6.4 `EquipmentEx.reds`, bridge `EquipmentEx.Global.reds` and bridge scripts, Equipment-EX 1.3.3 with its dependencies.
 - Result: the game started and loaded an existing Equipment-EX 1.3.3 save. The earlier access violation at startup was caused by a stale Proton prefix and disappeared after the prefix was reset.
 - Bridge registration: `eulaliaworks.eex_bridge` `0.2.2-port.2`; photo registration `0.2.2-photo.5.6`.
-- Not tested: multiplayer outfit sync, photo slots and vehicle refresh.
+- The later co-op test confirmed the WEAVE package works in multiplayer. Detailed slot-map, photo and vehicle metrics for that run were not captured in this repository.
+
+## WEAVE live co-op test
+
+- Date: 2026-12-09.
+- Result: tester confirmed the v1.32 WEAVE package works in co-op.
+- Detailed peer handshake, slot-map counts, photo metrics and crash-log metrics for this run were not captured in this repository.
 
 ## Live co-op test
 
@@ -54,6 +60,6 @@
 - Photo accessory completeness is not proven by slot-map delivery; the spider/visor attachment remains experimental.
 - The specific curly-apostrophe pose case remains covered by the earlier 515-case harness, not by this session.
 - Photo-edit notifications were not exercised in this session (`photo-receiver.log` recorded zero NCR1 edit pulses).
-- The v1.32 WEAVE co-op path is not yet live-tested. Single-player loading an existing save passed on 2026-12-08.
+- The v1.32 WEAVE co-op path passed a tester confirmation on 2026-12-09. Detailed metrics for that run were not captured in this repository.
 - WEAVE mode uses WEAVE's delayed-callback behavior. The NightCoop delayed-callback guards are part of the standard Equipment-EX file only.
 - These checks do not establish every outfit, animation, gender combination, player count or third-party mod.

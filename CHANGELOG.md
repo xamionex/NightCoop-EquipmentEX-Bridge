@@ -6,8 +6,8 @@
 - The package FOMOD now asks whether WEAVE is installed. Standard mode installs the bridge `EquipmentEx.reds`; WEAVE mode leaves WEAVE's `EquipmentEx.reds` in place.
 - The bridge scripts detect the WEAVE module at compile time. WEAVE mode reads configured items through WEAVE's public `GetEquippedItemInSlot` and refreshes vehicles through `RestoreVisualInSlot`. Standard mode keeps the NightCoop additions in the bridge `EquipmentEx.reds`.
 - The bridge `EquipmentEx.Global.reds` remains the same in both modes for the received-photo exclusions.
-- Both modes compile with the game's redscript compiler. The v1.32 WEAVE mode loaded the game and an existing Equipment-EX 1.3.3 save on 2026-12-08; the earlier startup access violation was a Proton prefix issue, not the bridge. Co-op validation is pending.
-- The v1.31 standard co-op test remains the last live-confirmed co-op run.
+- Both modes compile with the game's redscript compiler. The v1.32 WEAVE mode loaded the game and an existing Equipment-EX 1.3.3 save on 2026-12-08; the earlier startup access violation was a Proton prefix issue, not the bridge. Co-op validation passed on 2026-12-09.
+- The v1.31 standard and v1.32 WEAVE co-op tests have both passed.
 
 ## v1.31.0 / source v5.7 / NightCoop 0.2.2 / Equipment-EX 1.3.3
 

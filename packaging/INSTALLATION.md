@@ -82,7 +82,7 @@ Do not apply this package to NightCoop 2.31 or a different build.
 
 The v1.32 scripts compile against both Equipment-EX 1.3.3 and WEAVE 1.6.4. The
 WEAVE mode loaded an existing Equipment-EX 1.3.3 save in single-player on
-2026-12-08; co-op validation is pending. The earlier v1.31 standard co-op test
-loaded the patched DLL, compiled the 1.3.3 EEX rebase, registered both bridge
-mods with the peer and received 65 exact slot maps without a new error. Photo
+2026-12-08 and was confirmed working in co-op on 2026-12-09. The earlier v1.31
+standard co-op test loaded the patched DLL, compiled the 1.3.3 EEX rebase,
+registered both bridge mods with the peer and received 65 exact slot maps without a new error. Photo
 accessory completeness remains experimental.
