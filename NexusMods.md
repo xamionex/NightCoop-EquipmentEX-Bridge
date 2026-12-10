@@ -3,7 +3,7 @@ An unofficial compatibility patch for Equipment-EX and NightCoop.
 
 It makes the outfit Equipment-EX has configured visible on the other player, preserves the full item identity and extra-slot placement, and adds the photo-mode handling needed for remote characters.
 
-Current release: [b]v1.32[/b] for [b]Cyberpunk 2077 2.5[/b], [b]NightCoop 0.2.2-beta[/b] (protocol 201), [b]Equipment-EX 1.3.3[/b] and optional [b]WEAVE 1.6.4[/b].
+Current release: [b]v1.32.1[/b] for [b]Cyberpunk 2077 2.5[/b], [b]NightCoop 0.2.2-beta[/b] (protocol 201), [b]Equipment-EX 1.3.3[/b] and optional [b]WEAVE 1.6.4[/b].
 The photo path is [b]Photo Slot Recovery v5.7[/b] on the REDS side and [b]v5.6[/b] on the Lua side.
 
 [size=4][b]What it does[/b][/size]
@@ -13,6 +13,8 @@ The photo path is [b]Photo Slot Recovery v5.7[/b] on the REDS side and [b]v5.6[/
 - Refreshes the local outfit appearance after vehicle mount, unmount and driver-camera changes.
 - Sends exact photo-mode outfit-slot mappings through the NightCoop SDK.
 - Recovers photo attachments after pose changes.
+- Shows the partner's head, hair, headwear, masks and face accessories in photo mode.
+- Applies pose-menu outfit changes as one settled update, including empty outfits.
 - Keeps remote photo-character hair simulation running during world freeze.
 - Carries the UTF-8 pose-name CRC crash correction.
 - Includes the PsyVisor first-person visibility correction.
@@ -42,7 +44,7 @@ Check the conflict rules and deploy again.
 1. Fully close Cyberpunk 2077.
 2. Install NightCoop 0.2.2-beta, Equipment-EX 1.3.3 and ArchiveXL first. Install WEAVE 1.6.4 first if you use it.
 3. Disable older versions of this bridge, older photo-slot packages and any older ArchiveXL package.
-4. Install the v1.32 ZIP, enable it and deploy. In the FOMOD choose:
+4. Install the v1.32.1 ZIP, enable it and deploy. In the FOMOD choose:
    - [b]Standard Equipment-EX (no WEAVE)[/b] if WEAVE is not installed. This installs the bridge [b]EquipmentEx.reds[/b].
    - [b]WEAVE installed[/b] if WEAVE is installed. This leaves WEAVE's [b]EquipmentEx.reds[/b] in place.
 5. Resolve conflicts so this bridge wins:
@@ -78,15 +80,17 @@ photo_double_respawn = off[/code]
 
 [b][size=4]Status and known issues[/size][/b]
 
+The v1.32.1 standard Equipment-EX package passed the two-instance photo test on 2026-12-10:
+the partner's head, hair, headwear, mask and technosight appeared, outfit changes settled as one update,
+and an empty photo outfit cleared the partner.
 The v1.32 WEAVE package was confirmed working in co-op by a tester on 2026-12-09.
 The v1.32 package also loaded an existing Equipment-EX 1.3.3 save in single-player on 2026-12-08.
 The v1.31 standard Equipment-EX package passed the earlier live co-op test on 2026-12-07 and received 65 exact slot maps without a new crash.
 
 This remains an experimental community patch:
 
-- Photo accessory completeness is not guaranteed.
-  Some headgear and facial accessories can still fail to appear or recover.
-- Remote changes can take a few seconds to settle.
+- The special spider/visor attachment remains experimental.
+- The specific curly-apostrophe pose case remains covered by the earlier 515-case harness.
 - Changing the vehicle camera quickly can make cyberware overlay the first-person view.
 - Apparel can still disappear at distance because of its own LOD configuration.
   The main bridge does not include a blanket LOD fix.

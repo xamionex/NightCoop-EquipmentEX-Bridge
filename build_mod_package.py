@@ -16,7 +16,7 @@ import zipfile
 ROOT = Path(__file__).resolve().parent
 SRC = ROOT / 'src'
 PACKAGING = ROOT / 'packaging'
-DEFAULT_VERSION = '1.32'
+DEFAULT_VERSION = '1.32.1'
 PACKAGE_PREFIX = 'EulaliaWorks NightCoop-EquipmentEX-Bridge-v'
 SWITCHES = PACKAGING / 'switches.txt'
 DOCS = ['CHANGELOG.md', 'THIRD-PARTY.md', 'VALIDATION.md']

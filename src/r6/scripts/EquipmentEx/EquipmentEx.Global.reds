@@ -149,24 +149,48 @@ this.m_visualChangesAllowed = false;
 public func UnlockVisualChanges() {
 this.m_visualChangesAllowed = true;
 }
+@addMethod(EquipmentSystemPlayerData)
+private final const func NightCoopIsLocalPlayerData() -> Bool {
+if !IsDefined(this.m_owner) { return false; }
+let playerSystem = GameInstance.GetPlayerSystem(this.m_owner.GetGame());
+if !IsDefined(playerSystem) { return false; }
+let localPlayer = playerSystem.GetLocalPlayerMainGameObject();
+return IsDefined(localPlayer) && Equals(this.m_owner.GetEntityID(), localPlayer.GetEntityID());
+}
+@addMethod(EquipmentSystemPlayerData)
+public func NightCoopPhotoShowHead() {
+this.UpdateVisualTagProcessingInfo(gamedataEquipmentArea.Head, true);
+this.FinalizeVisualTagProcessing();
+this.ResetItemAppearance(gamedataEquipmentArea.Head, true);
+}
+@addMethod(EquipmentSystemPlayerData)
+public func NightCoopPhotoHeadTagReport() -> String {
+let tag = this.GetVisualTagByAreaType(gamedataEquipmentArea.Head);
+return s"\(NameToString(tag)):\(this.IsVisualTagActive(tag))";
+}
 @wrapMethod(EquipmentSystemPlayerData)
 public final const func IsVisualSetActive() -> Bool {
+if !this.NightCoopIsLocalPlayerData() { return wrappedMethod(); }
 return wrappedMethod() || this.m_outfitSystem.IsActive();
 }
 @wrapMethod(EquipmentSystemPlayerData)
 public final const func IsSlotOverriden(area: gamedataEquipmentArea) -> Bool {
+if !this.NightCoopIsLocalPlayerData() { return wrappedMethod(area); }
 return wrappedMethod(area) || (this.m_outfitSystem.IsManagedArea(area) && this.m_outfitSystem.IsActive());
 }
 @wrapMethod(EquipmentSystemPlayerData)
 private final const func ShouldUnderwearBeVisibleInSet() -> Bool {
+if !this.NightCoopIsLocalPlayerData() { return wrappedMethod(); }
 return !this.m_outfitSystem.IsActive() && !this.m_visualChangesAllowed && wrappedMethod();
 }
 @wrapMethod(EquipmentSystemPlayerData)
 private final const func ShouldUnderwearTopBeVisibleInSet() -> Bool {
+if !this.NightCoopIsLocalPlayerData() { return wrappedMethod(); }
 return !this.m_outfitSystem.IsActive() && !this.m_visualChangesAllowed && wrappedMethod();
 }
 @wrapMethod(EquipmentSystemPlayerData)
 public final func OnRestored() {
+if !this.NightCoopIsLocalPlayerData() { wrappedMethod(); return; }
 this.m_outfitSystem = OutfitSystem.GetInstance(this.m_owner.GetGame());
 this.m_wardrobeSystem = GameInstance.GetWardrobeSystem(this.m_owner.GetGame());
 if NotEquals(this.m_wardrobeSystem.GetActiveClothingSetIndex(), gameWardrobeClothingSetIndex.INVALID) {
@@ -217,18 +241,21 @@ public final func QuestHideSlot(area: gamedataEquipmentArea) {}
 public final func QuestRestoreSlot(area: gamedataEquipmentArea) {}
 @wrapMethod(EquipmentSystemPlayerData)
 private final func ClearItemAppearanceEvent(area: gamedataEquipmentArea) {
+if !this.NightCoopIsLocalPlayerData() { wrappedMethod(area); return; }
 if this.m_visualChangesAllowed || !this.m_outfitSystem.IsActive() {
 wrappedMethod(area);
 }
 }
 @wrapMethod(EquipmentSystemPlayerData)
 private final func ResetItemAppearanceEvent(area: gamedataEquipmentArea) {
+if !this.NightCoopIsLocalPlayerData() { wrappedMethod(area); return; }
 if this.m_visualChangesAllowed || !this.m_outfitSystem.IsActive() {
 wrappedMethod(area);
 }
 }
 @wrapMethod(EquipmentSystemPlayerData)
 private final func ResetItemAppearance(area: gamedataEquipmentArea, opt force: Bool) {
+if !this.NightCoopIsLocalPlayerData() { wrappedMethod(area, force); return; }
 wrappedMethod(area, force);
 if Equals(area, gamedataEquipmentArea.Feet) && !this.IsSlotHidden(area) && !this.IsSlotOverriden(area) {
 let itemID = this.GetActiveItem(area);
@@ -242,6 +269,11 @@ GameInstance.GetDelaySystem(this.m_owner.GetGame()).DelayCallback(EquipmentSyste
 }
 @wrapMethod(EquipmentSystemPlayerData)
 public final static func HasLongSleeves(puppet: wref<ScriptedPuppet>) -> Bool {
+if !IsDefined(puppet) { return wrappedMethod(puppet); }
+let playerSystem = GameInstance.GetPlayerSystem(puppet.GetGame());
+if !IsDefined(playerSystem) { return wrappedMethod(puppet); }
+let localPlayer = playerSystem.GetLocalPlayerMainGameObject();
+if !IsDefined(localPlayer) || NotEquals(puppet.GetEntityID(), localPlayer.GetEntityID()) { return wrappedMethod(puppet); }
 let outfitSystem = OutfitSystem.GetInstance(puppet.GetGame());
 if outfitSystem.IsActive() {
 let slotsToCheck = outfitSystem.GetTorsoOutfitSlots();
@@ -711,13 +743,25 @@ this.m_paperdollHelper = PaperdollHelper.GetInstance(this.GetOwner().GetGame());
 @wrapMethod(PhotoModePlayerEntityComponent)
 private final func SetupInventory(isCurrentPlayerObjectCustomizable: Bool) {
 wrappedMethod(isCurrentPlayerObjectCustomizable);
-if this.GetOwner().NightCoopIsReceivedPhoto() { return; }
+if this.GetOwner().NightCoopIsReceivedPhoto() {
+if IsDefined(this.fakePuppet) {
+this.fakePuppet.NightCoopMarkReceivedPhotoBody();
+FTLog(s"NightCoop photo setup: marked fake body \(this.fakePuppet.NightCoopPhotoIdentity()) for received photo actor \(this.GetOwner().NightCoopPhotoIdentity())");
+} else {
+FTLog("NightCoop photo setup: received photo actor has no fake body at SetupInventory");
+}
+return;
+}
 if this.customizable {
 this.m_paperdollHelper.AddPuppet(this.fakePuppet);
 if this.m_outfitSystem.IsActive() {
 this.m_outfitSystem.EquipPuppetOutfit(this.fakePuppet, this.loadingItems);
 }
 }
+}
+@addMethod(PhotoModePlayerEntityComponent)
+public final func NightCoopPhotoFakePuppet() -> ref<gamePuppet> {
+return this.fakePuppet;
 }
 @wrapMethod(PhotoModePlayerEntityComponent)
 protected cb func OnItemAddedToSlot(evt: ref<ItemAddedToSlot>) -> Bool {

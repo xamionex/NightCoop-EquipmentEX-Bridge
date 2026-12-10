@@ -1,5 +1,13 @@
 # Changelog
 
+## v1.32.1 / source v5.8 / NightCoop 0.2.2 / Equipment-EX 1.3.3 / WEAVE 1.6.4
+
+- Photo mode now shows the partner's head, hair, headwear, masks and face accessories. The bridge repairs TPP item appearances, registers EEX slots on the normal player body records, and stops NightCoop from re-adding the previous face item.
+- A pose-menu outfit change now settles as one visible update on the partner. The receiver debounces the sender's intermediate slot maps, removes old outfit pieces on the settled pass, and refreshes headwear in the same frame.
+- An intentionally empty photo outfit now clears the partner's outfit instead of falling back to the normal body look.
+- The normal partner body now receives the Mask and Wreath EEX slots, so a mask and a technosight no longer collide on `AttachmentSlots.Eyes` in or out of photo mode.
+- Tested in a two-instance co-op session on 2026-12-10 with standard Equipment-EX 1.3.3 and NightCoop 0.2.2. The WEAVE 1.6.4 compile test still passes; the v1.32.0 WEAVE co-op result remains the runtime confirmation for that mode.
+
 ## v1.32.0 / source v5.8 / NightCoop 0.2.2 / Equipment-EX 1.3.3 / WEAVE 1.6.4
 
 - Add optional WEAVE 1.6.4 support on the current Equipment-EX 1.3.3 and NightCoop 0.2.2 builds. No older mod versions are required.

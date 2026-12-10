@@ -25,12 +25,12 @@ local function track(actor)
   if not IsDefined(actor) then return end
   local id = actor:GetEntityID()
   local key = tostring(id.hash)
-  if not M.actors[key] then M.actors[key] = {id = id, start = M.elapsed, refresh = M.elapsed + 2}; log('Photo component attached ' .. key) end
+  if not M.actors[key] then M.actors[key] = {id = id, start = M.elapsed, refresh = M.elapsed, settled = true}; log('Photo component attached ' .. key) end
 end
 local function sourcePayload()
   local player = Game.GetPlayer()
   if not IsDefined(player) then return nil end
-  return P.encode(player:NightCoopPhotoConfiguredSlots())
+  return P.encode(player:NightCoopPhotoConfiguredSlotsFromPhoto())
 end
 local function receive()
   for _ = 1, 32 do
@@ -59,7 +59,15 @@ local function receive()
           M.accepted = M.accepted + 1
           local previous = M.snapshots[peer]
           M.snapshots[peer] = {values = typed, payload = payload, count = #values / 2}
-          if not previous or previous.payload ~= payload then log('Received exact slot map from peer ' .. peer .. ': ' .. (#values / 2) .. ' EX items') end
+          if not previous or previous.payload ~= payload then
+            log('Received exact slot map from peer ' .. peer .. ': ' .. (#values / 2) .. ' EX items')
+            -- EEX rebuilds the photo puppet's slots in several steps. Wait a
+            -- short quiet window so the partner sees the settled outfit once.
+            for _, entry in pairs(M.actors) do
+              entry.refresh = M.elapsed + 0.2
+              entry.settled = true
+            end
+          end
         else log('Rejected malformed slot payload from peer ' .. peer) end
       end
       end
@@ -98,12 +106,28 @@ local function updateActors()
         if not entry.waitLogged then log('Actor ' .. key .. ': waiting for an unambiguous peer slot map'); entry.waitLogged = true end
         return
       end
+      local settled = entry.settled == true
+      entry.settled = false
       if R.due(entry, M.edits[peer], M.elapsed) then
         if actor:NightCoopPhotoInvalidateAttachments() then
           log('Actor ' .. key .. ' peer ' .. peer .. ': refreshing attachments after photo edit')
         end
       end
-      local report = tostring(actor:NightCoopPhotoApplySlots(M.snapshots[peer].values))
+      local source = Game.FindEntityByID(NightCoopSdk.PartnerBody(peer))
+      local report
+      if IsDefined(source) then
+        if settled then
+          report = tostring(actor:NightCoopPhotoApplySlotsSettled(M.snapshots[peer].values, source))
+        else
+          report = tostring(actor:NightCoopPhotoApplySlots(M.snapshots[peer].values, source))
+        end
+      else
+        if settled then
+          report = tostring(actor:NightCoopPhotoApplySlotsSettled(M.snapshots[peer].values))
+        else
+          report = tostring(actor:NightCoopPhotoApplySlots(M.snapshots[peer].values))
+        end
+      end
       if report ~= entry.report then entry.report = report; log('Actor ' .. key .. ' peer ' .. peer .. ': ' .. report) end
     end)
   end

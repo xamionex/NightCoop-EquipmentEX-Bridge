@@ -51,13 +51,13 @@ Patched SHA256: {patched_sha256}
 Do not apply this package over NightCoop 2.31 or another build.
 
 Status
-The v1.32 scripts compile against both Equipment-EX 1.3.3 and WEAVE 1.6.4. The
+The v1.32.1 scripts compile against both Equipment-EX 1.3.3 and WEAVE 1.6.4. The
 WEAVE mode loaded an existing Equipment-EX 1.3.3 save in single-player on
-2026-12-08 and was confirmed working in co-op on 2026-12-09. The earlier v1.31
-standard co-op test passed: both bridge mods registered for the peer, redscript
-compiled, 65 exact slot maps arrived and no new crash was observed. Photo
-accessory completeness and the specific curly-apostrophe pose case remain
-experimental.
+2026-12-08 and was confirmed working in co-op on 2026-12-09. The v1.32.1
+standard photo test on 2026-12-10 verified the partner's head, hair, headwear,
+mask and technosight, one-step outfit changes and the empty outfit. The
+specific curly-apostrophe pose case and the special spider/visor attachment
+remain experimental.
 
 The package contains a modified NightCoop core DLL. It is an overlay for an
 existing NightCoop, Equipment-EX and optional WEAVE installation, not a

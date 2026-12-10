@@ -1,17 +1,29 @@
 module EquipmentEx
 
 // NightCoop clones these records at runtime. Ensure its clones inherit EVERY
-// installed extra slot even when E-EX's display-name/template heuristic skips them.
+// installed extra slot even when E-EX's display-name/template heuristic skips
+// them. The normal partner body is cloned from Player_Puppet_Base too; its
+// Mask and Wreath EEX slots share AttachmentSlots.Eyes, so both need their own
+// extra slot on that clone.
 public class NightCoopPhotoExtraSlotRegistration extends ScriptableTweak {
     protected func OnApply() -> Void {
         let batch = TweakDBManager.StartBatch();
-        for recordID in [t"Character.TPP_Player_Cutscene_Female", t"Character.TPP_Player_Cutscene_Male"] {
+        for recordID in [
+            t"Character.TPP_Player_Cutscene_Female",
+            t"Character.TPP_Player_Cutscene_Male",
+            t"Character.Player_Puppet_Base",
+            t"Character.Player_Puppet_Photomode"
+        ] {
             let slots = TweakDBInterface.GetForeignKeyArray(recordID + t".attachmentSlots");
-            for extra in OutfitConfig.OutfitSlots() {
-                if !ArrayContains(slots, extra.slotID) { ArrayPush(slots, extra.slotID); }
+            // A record without the chest slot is not a player body; never
+            // replace its attachment list with only outfit slots.
+            if ArrayContains(slots, t"AttachmentSlots.Chest") {
+                for extra in OutfitConfig.OutfitSlots() {
+                    if !ArrayContains(slots, extra.slotID) { ArrayPush(slots, extra.slotID); }
+                }
+                batch.SetFlat(recordID + t".attachmentSlots", slots);
+                batch.UpdateRecord(recordID);
             }
-            batch.SetFlat(recordID + t".attachmentSlots", slots);
-            batch.UpdateRecord(recordID);
         }
         batch.Commit();
     }
@@ -26,8 +38,22 @@ public final func NightCoopPhotoIdentity() -> String {
     return s"record=\(TDBID.ToStringDEBUG(record.GetRecordID())); template=\(ResRef.ToString(this.GetTemplatePath()))";
 }
 
+@addField(GameObject)
+private let m_nightCoopReceivedPhotoBody: Bool;
+
+@addMethod(GameObject)
+public final func NightCoopMarkReceivedPhotoBody() {
+    this.m_nightCoopReceivedPhotoBody = true;
+}
+
+@addMethod(GameObject)
+public final func NightCoopIsReceivedPhotoBody() -> Bool {
+    return this.m_nightCoopReceivedPhotoBody;
+}
+
 @addMethod(GameObject)
 public final func NightCoopIsReceivedPhoto() -> Bool {
+    if this.m_nightCoopReceivedPhotoBody { return true; }
     if !IsDefined(this as NPCPuppet) { return false; }
     let localMain = GameInstance.GetPlayerSystem(this.GetGame()).GetLocalPlayerMainGameObject();
     if IsDefined(localMain) && Equals(localMain.GetEntityID(), this.GetEntityID()) { return false; }
@@ -240,6 +266,34 @@ public final func NightCoopPhotoConfiguredSlots() -> array<TweakDBID> {
 }
 
 @addMethod(GameObject)
+public final func NightCoopPhotoConfiguredSlotsFromPhoto() -> array<TweakDBID> {
+    let result: array<TweakDBID>;
+    let localPlayer = GameInstance.GetPlayerSystem(this.GetGame()).GetLocalPlayerMainGameObject();
+    if !IsDefined(localPlayer) || NotEquals(localPlayer.GetEntityID(), this.GetEntityID()) { return result; }
+    let outfit = OutfitSystem.GetInstance(this.GetGame());
+    if !IsDefined(outfit) || !outfit.IsActive() { return result; }
+    let transactions = GameInstance.GetTransactionSystem(this.GetGame());
+    let photo = GameInstance.GetPlayerSystem(this.GetGame()).GetPhotoPuppet();
+    if IsDefined(photo) {
+        for slot in outfit.GetOutfitSlots() {
+            let data = transactions.GetItemInSlot(photo, slot);
+            if IsDefined(data) {
+                let itemID = data.GetItemID();
+                if ItemID.IsValid(itemID) && IsDefined(TweakDBInterface.GetClothingRecord(ItemID.GetTDBID(itemID))) {
+                    ArrayPush(result, slot);
+                    ArrayPush(result, ItemID.GetTDBID(itemID));
+                }
+            }
+        }
+        // The photo puppet is the source of truth even when every managed slot
+        // is empty: an intentionally empty outfit must clear the partner too.
+        // The normal-player fallback is only for when there is no photo puppet.
+        return result;
+    }
+    return this.NightCoopPhotoConfiguredSlots();
+}
+
+@addMethod(GameObject)
 public final func NightCoopPhotoMatchSlots(snapshot: array<TweakDBID>) -> Int32 {
     if !this.NightCoopIsReceivedPhoto() { return -1; }
     let inventory: array<wref<gameItemData>>;
@@ -262,6 +316,50 @@ public final func NightCoopPhotoMatchSlots(snapshot: array<TweakDBID>) -> Int32 
 @addField(GameObject)
 private let m_nightCoopPhotoRefreshed: array<ItemID>;
 
+@addField(GameObject)
+private let m_nightCoopPhotoPreviousSlots: array<TweakDBID>;
+
+@addField(GameObject)
+private let m_nightCoopPhotoPreviousRecords: array<TweakDBID>;
+
+@addField(GameObject)
+private let m_nightCoopPhotoSourceHeadRecord: TweakDBID;
+
+@addField(GameObject)
+private let m_nightCoopPhotoSourceHeadAppearance: CName;
+
+@addField(GameObject)
+private let m_nightCoopPhotoAppearances: array<ref<NightCoopPhotoAppearanceState>>;
+
+public class NightCoopPhotoAppearanceState extends IScriptable {
+    public let slot: TweakDBID;
+    public let item: ItemID;
+    public let target: CName;
+}
+
+// One frame after a settled apply, then every 100 ms for up to ~0.6 s. The
+// transaction system does not resolve newly added headwear in the same frame,
+// so the first refresh can spawn it in FPP. The retries catch the items as
+// soon as they are readable and set TPP before the next two-second pass.
+public class NightCoopPhotoHeadwearRefresh extends DelayCallback {
+    private let m_actor: wref<GameObject>;
+    private let m_tries: Int32;
+    public static func Create(actor: wref<GameObject>, opt tries: Int32) -> ref<NightCoopPhotoHeadwearRefresh> {
+        let callback = new NightCoopPhotoHeadwearRefresh();
+        callback.m_actor = actor;
+        callback.m_tries = tries;
+        return callback;
+    }
+    public func Call() {
+        let actor = this.m_actor;
+        if !IsDefined(actor) || !actor.NightCoopIsReceivedPhoto() { return; }
+        actor.NightCoopPhotoRefreshHeadwear();
+        if this.m_tries < 6 {
+            GameInstance.GetDelaySystem(actor.GetGame()).DelayCallback(NightCoopPhotoHeadwearRefresh.Create(actor, this.m_tries + 1), 0.1, false);
+        }
+    }
+}
+
 // v5.6: pose edits can rebuild visuals without replacing the NPC or ItemIDs.
 // Called only after a routed peer's debounced photo-edit notification. The next
 // normal exact-slot pass rebuilds its known attachments once for this revision.
@@ -273,8 +371,322 @@ public final func NightCoopPhotoInvalidateAttachments() -> Bool {
     return true;
 }
 
+@if(ModuleExists("WEAVE"))
+private func NightCoopPhotoRepairHead(owner: ref<GameObject>, equipmentData: ref<EquipmentSystemPlayerData>, transactions: ref<TransactionSystem>) {
+    equipmentData.UnlockVisualChanges();
+    equipmentData.HideItem(gamedataEquipmentArea.Head, false);
+    equipmentData.UnequipVisuals(gamedataEquipmentArea.Head);
+    equipmentData.LockVisualChanges();
+    transactions.RefreshAttachment(owner, t"AttachmentSlots.Head");
+}
+
+@if(!ModuleExists("WEAVE"))
+private func NightCoopPhotoRepairHead(owner: ref<GameObject>, equipmentData: ref<EquipmentSystemPlayerData>, transactions: ref<TransactionSystem>) {
+}
+
 @addMethod(GameObject)
-public final func NightCoopPhotoApplySlots(snapshot: array<TweakDBID>) -> String {
+public final func NightCoopPhotoRepairMeshes() -> String {
+    let total = 0;
+    let enabled = 0;
+    for component in this.GetComponents() {
+        let handled = false;
+        let skinned = component as entSkinnedMeshComponent;
+        if IsDefined(skinned) {
+            total += 1;
+            if !skinned.isEnabled { skinned.isEnabled = true; }
+            if skinned.isEnabled { enabled += 1; }
+            handled = true;
+        }
+        if !handled {
+            let morph = component as entMorphTargetSkinnedMeshComponent;
+            if IsDefined(morph) {
+                total += 1;
+                if !morph.isEnabled { morph.isEnabled = true; }
+                if morph.isEnabled { enabled += 1; }
+            }
+        }
+    }
+    return s"\(enabled)/\(total)";
+}
+
+// v5.7: NightCoop's native photo-double wardrobe appends '&TPP' to the head,
+// headwear and body item appearances so the third-person meshes spawn. Its
+// read-back logs show the appearance never sticks on the received double.
+// Repeat the same transaction call from redscript on the real double, then
+// check the item visual itself. Suffixes such as '&FPP&Short' must keep their
+// order: the third-person name replaces '&FPP' in place with '&TPP'.
+@addMethod(GameObject)
+private final func NightCoopPhotoHasAppearance(name: CName) -> Bool {
+    return NotEquals(NameToString(name), "") && !Equals(name, n"None");
+}
+
+@addMethod(GameObject)
+private final func NightCoopPhotoTppAppearanceName(base: CName) -> CName {
+    if !this.NightCoopPhotoHasAppearance(base) { return base; }
+    let text = NameToString(base);
+    if StrContains(text, "&FPP") { return StringToName(StrReplace(text, "&FPP", "&TPP")); }
+    if StrContains(text, "&TPP") { return StringToName(text); }
+    return StringToName(s"\(text)&TPP");
+}
+
+@addMethod(GameObject)
+private final func NightCoopGetPhotoAppearanceState(slot: TweakDBID) -> ref<NightCoopPhotoAppearanceState> {
+    for state in this.m_nightCoopPhotoAppearances {
+        if Equals(state.slot, slot) { return state; }
+    }
+    let state = new NightCoopPhotoAppearanceState();
+    state.slot = slot;
+    ArrayPush(this.m_nightCoopPhotoAppearances, state);
+    return state;
+}
+
+// No refresh here on purpose. The main slot loop refreshes right after this,
+// so the headwear visual is spawned once already wearing its TPP appearance
+// instead of spawning in FPP and being corrected a pass later.
+@addMethod(GameObject)
+private final func NightCoopPhotoPrimeHeadwearAppearance(slot: TweakDBID, transactions: ref<TransactionSystem>) {
+    let data = transactions.GetItemInSlot(this, slot);
+    if !IsDefined(data) { return; }
+    let itemID = data.GetItemID();
+    if !ItemID.IsValid(itemID) { return; }
+    let state = this.NightCoopGetPhotoAppearanceState(slot);
+    if !Equals(state.item, itemID) {
+        state.item = itemID;
+        state.target = n"None";
+    }
+    let current = transactions.GetItemAppearance(this, itemID);
+    let target = current;
+    if this.NightCoopPhotoHasAppearance(current) {
+        target = this.NightCoopPhotoTppAppearanceName(current);
+    } else if this.NightCoopPhotoHasAppearance(state.target) {
+        target = state.target;
+    }
+    if !this.NightCoopPhotoHasAppearance(target) { return; }
+    state.target = target;
+    if Equals(current, target) { return; }
+    transactions.ChangeItemAppearanceByName(this, itemID, target);
+    ArrayRemove(this.m_nightCoopPhotoRefreshed, itemID);
+}
+
+@addMethod(GameObject)
+private final func NightCoopPhotoSetTppAppearance(slot: TweakDBID, transactions: ref<TransactionSystem>, opt preferred: CName) -> String {
+    let data = transactions.GetItemInSlot(this, slot);
+    if !IsDefined(data) { return "missing"; }
+    let itemID = data.GetItemID();
+    if !ItemID.IsValid(itemID) { return "invalid"; }
+    let state = this.NightCoopGetPhotoAppearanceState(slot);
+    if !Equals(state.item, itemID) {
+        state.item = itemID;
+        state.target = n"None";
+    }
+    let current = transactions.GetItemAppearance(this, itemID);
+    let target = current;
+    if this.NightCoopPhotoHasAppearance(preferred) {
+        target = this.NightCoopPhotoTppAppearanceName(preferred);
+    } else if this.NightCoopPhotoHasAppearance(current) {
+        target = this.NightCoopPhotoTppAppearanceName(current);
+    } else if this.NightCoopPhotoHasAppearance(state.target) {
+        // The game can read the appearance back as None after a successful
+        // change. Keep the desired name so the next pass can re-apply it.
+        target = state.target;
+    }
+    if this.NightCoopPhotoHasAppearance(target) { state.target = target; }
+    if !this.NightCoopPhotoHasAppearance(current) && this.NightCoopPhotoHasAppearance(state.target)
+        && ArrayContains(this.m_nightCoopPhotoRefreshed, itemID) {
+        // Already set and refreshed on an earlier retry; the read-back stays
+        // None on some items. Do not churn the attachment every 100 ms.
+        return s"ok unreadable spawned \(data.IsVisualSpawnAttached())";
+    }
+    let readBack = current;
+    if !Equals(current, target) {
+        // Never take the item out to force an appearance. Doing that removed
+        // head and face items and made the double rebuild itself every pass.
+        transactions.ChangeItemAppearanceByName(this, itemID, target);
+        readBack = transactions.GetItemAppearance(this, itemID);
+        transactions.RefreshAttachment(this, slot);
+        if !ArrayContains(this.m_nightCoopPhotoRefreshed, itemID) {
+            ArrayPush(this.m_nightCoopPhotoRefreshed, itemID);
+        }
+    } else if !ArrayContains(this.m_nightCoopPhotoRefreshed, itemID) {
+        transactions.RefreshAttachment(this, slot);
+        ArrayPush(this.m_nightCoopPhotoRefreshed, itemID);
+    }
+    let spawned = data.IsVisualSpawnAttached();
+    if Equals(readBack, target) { return s"ok \(NameToString(readBack)) spawned \(spawned)"; }
+    if !this.NightCoopPhotoHasAppearance(readBack) { return s"ok unreadable spawned \(spawned)"; }
+    return s"wrong \(NameToString(current)) back \(NameToString(readBack)) spawned \(spawned)";
+}
+
+@addMethod(GameObject)
+private final func NightCoopPhotoCacheSourceHead(source: ref<GameObject>, transactions: ref<TransactionSystem>) -> Bool {
+    if !IsDefined(source) { return false; }
+    let sourceHead = transactions.GetItemInSlot(source, t"AttachmentSlots.TppHead");
+    if !IsDefined(sourceHead) { return false; }
+    let sourceHeadID = sourceHead.GetItemID();
+    if !ItemID.IsValid(sourceHeadID) { return false; }
+    let sourceRecord = ItemID.GetTDBID(sourceHeadID);
+    if !TDBID.IsValid(sourceRecord) { return false; }
+    this.m_nightCoopPhotoSourceHeadRecord = sourceRecord;
+    this.m_nightCoopPhotoSourceHeadAppearance = transactions.GetItemAppearance(source, sourceHeadID);
+    return true;
+}
+
+@addMethod(GameObject)
+private final func NightCoopPhotoEnsureHead(transactions: ref<TransactionSystem>) -> String {
+    let slot = t"AttachmentSlots.TppHead";
+    let current = transactions.GetItemInSlot(this, slot);
+    if !IsDefined(current) && TDBID.IsValid(this.m_nightCoopPhotoSourceHeadRecord) {
+        let request = ItemID.FromTDBID(this.m_nightCoopPhotoSourceHeadRecord);
+        let preview = transactions.CreatePreviewItemID(request);
+        if transactions.GivePreviewItemByItemID(this, request) {
+            transactions.AddItemToSlot(this, slot, preview, true);
+            transactions.RefreshAttachment(this, slot);
+            current = transactions.GetItemInSlot(this, slot);
+        }
+    }
+    if !IsDefined(current) { return "missing"; }
+    return this.NightCoopPhotoSetTppAppearance(slot, transactions, this.m_nightCoopPhotoSourceHeadAppearance);
+}
+
+@addMethod(GameObject)
+private final func NightCoopPhotoIsHeadSlot(slot: TweakDBID) -> Bool {
+    return Equals(slot, t"OutfitSlots.Head")
+        || Equals(slot, t"OutfitSlots.Mask")
+        || Equals(slot, t"OutfitSlots.Balaclava")
+        || Equals(slot, t"OutfitSlots.Glasses")
+        || Equals(slot, t"OutfitSlots.Wreath")
+        || Equals(slot, t"OutfitSlots.Eyes");
+}
+
+@addMethod(GameObject)
+private final func NightCoopPhotoApplyHeadgearAppearances(allowed: array<TweakDBID>, transactions: ref<TransactionSystem>) -> String {
+    let report = "";
+    for slot in allowed {
+        if this.NightCoopPhotoIsHeadSlot(slot) && IsDefined(transactions.GetItemInSlot(this, slot)) {
+            report += s" [\(TDBID.ToStringDEBUG(slot)) \(this.NightCoopPhotoSetTppAppearance(slot, transactions))]";
+        }
+    }
+    return report;
+}
+
+@addMethod(GameObject)
+public final func NightCoopPhotoRefreshHeadwear() {
+    if !this.NightCoopIsReceivedPhoto() { return; }
+    let outfit = OutfitSystem.GetInstance(this.GetGame());
+    if !IsDefined(outfit) { return; }
+    let allowed = outfit.GetOutfitSlots();
+    let transactions = GameInstance.GetTransactionSystem(this.GetGame());
+    for slot in allowed {
+        if this.NightCoopPhotoIsHeadSlot(slot) {
+            this.NightCoopPhotoSetTppAppearance(slot, transactions);
+        }
+    }
+}
+
+// A received photo map owns the head and face slots. NightCoop's native body
+// look can re-add the partner's normal mask, wreath or glasses after the bridge
+// placed the pose outfit. Clear any head/face item that the current map does
+// not declare for that slot, on every pass.
+@addMethod(GameObject)
+private final func NightCoopPhotoClearUndeclaredHeadwear(allowed: array<TweakDBID>, declaredSlots: array<TweakDBID>, declaredRecords: array<TweakDBID>, transactions: ref<TransactionSystem>) -> Int32 {
+    let removed = 0;
+    for slot in allowed {
+        if this.NightCoopPhotoIsHeadSlot(slot) {
+            let current = transactions.GetItemInSlot(this, slot);
+            if IsDefined(current) {
+                let record = ItemID.GetTDBID(current.GetItemID());
+                let index = ArrayFindFirst(declaredSlots, slot);
+                let keep = index >= 0 && Equals(declaredRecords[index], record);
+                if !keep && index >= 0 {
+                    if Equals(this.NightCoopPhotoProxyRecord(declaredRecords[index]), record) { keep = true; }
+                }
+                if !keep {
+                    transactions.RemoveItemFromSlot(this, slot);
+                    ArrayRemove(this.m_nightCoopPhotoRefreshed, current.GetItemID());
+                    removed += 1;
+                }
+            }
+        }
+    }
+    return removed;
+}
+
+// v5.7: a new pose-menu outfit replaces the previous one. NightCoop keeps the
+// old EEX items attached, so the new records land on occupied slots. Remove
+// exactly the identities this bridge placed last time before placing the new
+// map; never touch slots or items outside the managed EEX set.
+@addMethod(GameObject)
+private final func NightCoopPhotoRemovePreviousOutfit(slots: array<TweakDBID>, records: array<TweakDBID>, transactions: ref<TransactionSystem>) -> Int32 {
+    let removed = 0;
+    let i = 0;
+    while i < ArraySize(this.m_nightCoopPhotoPreviousSlots) {
+        let slot = this.m_nightCoopPhotoPreviousSlots[i];
+        let record = this.m_nightCoopPhotoPreviousRecords[i];
+        let keep = false;
+        let j = 0;
+        while j < ArraySize(slots) {
+            if Equals(slots[j], slot) && Equals(records[j], record) {
+                keep = true;
+                break;
+            }
+            j += 1;
+        }
+        if !keep {
+            let current = transactions.GetItemInSlot(this, slot);
+            if IsDefined(current) && Equals(ItemID.GetTDBID(current.GetItemID()), record) {
+                transactions.RemoveItemFromSlot(this, slot);
+                ArrayRemove(this.m_nightCoopPhotoRefreshed, current.GetItemID());
+                removed += 1;
+            }
+        }
+        i += 1;
+    }
+    ArrayClear(this.m_nightCoopPhotoPreviousSlots);
+    ArrayClear(this.m_nightCoopPhotoPreviousRecords);
+    return removed;
+}
+
+// Run only on the first apply after a debounced slot map. Removes every
+// managed EEX item the settled map does not declare, including body pieces the
+// previous outfit left behind or NightCoop re-added.
+@addMethod(GameObject)
+private final func NightCoopPhotoClearUndeclared(allowed: array<TweakDBID>, declaredRecords: array<TweakDBID>, transactions: ref<TransactionSystem>) -> Int32 {
+    let removed = 0;
+    for slot in allowed {
+        let current = transactions.GetItemInSlot(this, slot);
+        if IsDefined(current) {
+            let record = ItemID.GetTDBID(current.GetItemID());
+            let keep = ArrayContains(declaredRecords, record);
+            if !keep {
+                for original in declaredRecords {
+                    if Equals(this.NightCoopPhotoProxyRecord(original), record) {
+                        keep = true;
+                        break;
+                    }
+                }
+            }
+            if !keep {
+                transactions.RemoveItemFromSlot(this, slot);
+                ArrayRemove(this.m_nightCoopPhotoRefreshed, current.GetItemID());
+                removed += 1;
+            }
+        }
+    }
+    return removed;
+}
+
+@addMethod(GameObject)
+public final func NightCoopPhotoApplySlots(snapshot: array<TweakDBID>, opt source: ref<GameObject>) -> String {
+    return this.NightCoopPhotoApplySlotsInternal(snapshot, source, false);
+}
+
+@addMethod(GameObject)
+public final func NightCoopPhotoApplySlotsSettled(snapshot: array<TweakDBID>, opt source: ref<GameObject>) -> String {
+    return this.NightCoopPhotoApplySlotsInternal(snapshot, source, true);
+}
+
+@addMethod(GameObject)
+private final func NightCoopPhotoApplySlotsInternal(snapshot: array<TweakDBID>, opt source: ref<GameObject>, settled: Bool) -> String {
     if !this.NightCoopIsReceivedPhoto() { return "excluded: not a received photo actor"; }
     if ArraySize(snapshot) > 108 || ArraySize(snapshot) % 2 != 0 { return "rejected: snapshot size"; }
     let outfit = OutfitSystem.GetInstance(this.GetGame());
@@ -286,6 +698,20 @@ public final func NightCoopPhotoApplySlots(snapshot: array<TweakDBID>) -> String
     let inventory: array<wref<gameItemData>>;
     let transactions = GameInstance.GetTransactionSystem(this.GetGame());
     if !transactions.GetItemList(this, inventory) { return "waiting: photo inventory"; }
+    this.NightCoopPhotoCacheSourceHead(source, transactions);
+    let sourceSlots = "";
+    if IsDefined(source) {
+        let sourcePuppet = source as ScriptedPuppet;
+        if IsDefined(sourcePuppet) {
+            let sourceRecord = sourcePuppet.GetRecord();
+            if IsDefined(sourceRecord) {
+                let slots = TweakDBInterface.GetForeignKeyArray(sourceRecord.GetRecordID() + t".attachmentSlots");
+                let hasMask = ArrayContains(slots, t"OutfitSlots.Mask");
+                let hasWreath = ArrayContains(slots, t"OutfitSlots.Wreath");
+                sourceSlots = s"partner slots \(ArraySize(slots)); mask \(hasMask); wreath \(hasWreath)";
+            }
+        }
+    }
     let i = 0;
     let declaredSlots: array<TweakDBID>;
     let declaredRecords: array<TweakDBID>;
@@ -319,8 +745,19 @@ public final func NightCoopPhotoApplySlots(snapshot: array<TweakDBID>) -> String
                 ArrayPush(records, record);
                 ArrayPush(ids, receivedID);
             } else {
-                deferred += 1;
-                unavailableDetails += s" [waiting for received inventory: \(TDBID.ToStringDEBUG(record))]";
+                let request = ItemID.FromTDBID(record);
+                let preview = transactions.CreatePreviewItemID(request);
+                if transactions.GivePreviewItemByItemID(this, request) {
+                    receivedID = preview;
+                }
+                if ItemID.IsValid(receivedID) {
+                    ArrayPush(slots, slot);
+                    ArrayPush(records, record);
+                    ArrayPush(ids, receivedID);
+                } else {
+                    deferred += 1;
+                    unavailableDetails += s" [waiting for received inventory: \(TDBID.ToStringDEBUG(record))]";
+                }
             }
         }
         i += 2;
@@ -374,9 +811,16 @@ public final func NightCoopPhotoApplySlots(snapshot: array<TweakDBID>) -> String
         ArrayPush(proxies, ready);
         i += 1;
     }
+    let oldRemoved = this.NightCoopPhotoRemovePreviousOutfit(slots, records, transactions);
+    let headwearRemoved = this.NightCoopPhotoClearUndeclaredHeadwear(allowed, declaredSlots, declaredRecords, transactions);
+    let staleRemoved = 0;
+    if settled {
+        staleRemoved = this.NightCoopPhotoClearUndeclared(allowed, declaredRecords, transactions);
+    }
     let removed = 0;
     let moved = 0;
     let correct = 0;
+    let visuals = 0;
     let failed = 0;
     let conflicts = 0;
     let refreshed = 0;
@@ -431,10 +875,22 @@ public final func NightCoopPhotoApplySlots(snapshot: array<TweakDBID>) -> String
         }
         current = transactions.GetItemInSlot(this, slots[i]);
         if IsDefined(current) && Equals(ItemID.GetTDBID(current.GetItemID()), records[i])
+            && this.NightCoopPhotoIsHeadSlot(slots[i]) {
+            this.NightCoopPhotoPrimeHeadwearAppearance(slots[i], transactions);
+        }
+        if IsDefined(current) && Equals(ItemID.GetTDBID(current.GetItemID()), records[i])
             && !ArrayContains(this.m_nightCoopPhotoRefreshed, current.GetItemID()) {
             transactions.RefreshAttachment(this, slots[i]);
             ArrayPush(this.m_nightCoopPhotoRefreshed, current.GetItemID());
             refreshed += 1;
+        }
+        current = transactions.GetItemInSlot(this, slots[i]);
+        if IsDefined(current) && Equals(ItemID.GetTDBID(current.GetItemID()), records[i]) {
+            if current.IsVisualSpawnAttached() {
+                visuals += 1;
+            } else {
+                details += s" [visual missing: \(TDBID.ToStringDEBUG(slots[i])) -> \(TDBID.ToStringDEBUG(sourceRecords[i]))]";
+            }
         }
         if IsDefined(state) {
             if IsDefined(current) && Equals(ItemID.GetTDBID(current.GetItemID()), state.record)
@@ -472,7 +928,34 @@ public final func NightCoopPhotoApplySlots(snapshot: array<TweakDBID>) -> String
         }
         i += 1;
     }
-    return s"SDK exact slots \(ArraySize(slots)); correct \(correct); moved \(moved); removed \(removed); refresh \(refreshed); conflicts \(conflicts); failed \(failed); rollback \(rolledBack); unavailable \(ignored); deferred \(deferred)\(details)\(unavailableDetails)";
+    let headState = this.NightCoopPhotoEnsureHead(transactions);
+    let headgearState = this.NightCoopPhotoApplyHeadgearAppearances(allowed, transactions);
+    ArrayClear(this.m_nightCoopPhotoPreviousSlots);
+    ArrayClear(this.m_nightCoopPhotoPreviousRecords);
+    i = 0;
+    while i < ArraySize(slots) {
+        // Track what is really in the managed slots, not only the intended
+        // records, so a later outfit change can clear a refused placement.
+        let placed = transactions.GetItemInSlot(this, slots[i]);
+        if IsDefined(placed) {
+            ArrayPush(this.m_nightCoopPhotoPreviousSlots, slots[i]);
+            ArrayPush(this.m_nightCoopPhotoPreviousRecords, ItemID.GetTDBID(placed.GetItemID()));
+        }
+        i += 1;
+    }
+    let declaredDetails = "";
+    i = 0;
+    while i < ArraySize(declaredSlots) {
+        declaredDetails += s" \(TDBID.ToStringDEBUG(declaredSlots[i]))=\(TDBID.ToStringDEBUG(declaredRecords[i]))";
+        i += 1;
+    }
+    if settled {
+        // One frame later the new headwear items are readable; set their TPP
+        // appearance and refresh before the next two-second pass.
+        GameInstance.GetDelaySystem(this.GetGame()).DelayCallback(NightCoopPhotoHeadwearRefresh.Create(this), 1.0 / 60.0, false);
+    }
+    let meshes = this.NightCoopPhotoRepairMeshes();
+    return s"SDK exact slots \(ArraySize(slots)); correct \(correct); visuals \(visuals); head \(headState); headgear\(headgearState); \(sourceSlots); meshes \(meshes); moved \(moved); removed \(removed); old removed \(oldRemoved); headwear removed \(headwearRemoved); stale removed \(staleRemoved); settled \(settled); refresh \(refreshed); conflicts \(conflicts); failed \(failed); rollback \(rolledBack); unavailable \(ignored); deferred \(deferred); declared\(declaredDetails)\(details)\(unavailableDetails)";
 }
 
 public class NightCoopPhotoProxyState extends IScriptable {

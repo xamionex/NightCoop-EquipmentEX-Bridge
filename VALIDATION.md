@@ -45,6 +45,14 @@
 - Result: tester confirmed the v1.32 WEAVE package works in co-op.
 - Detailed peer handshake, slot-map counts, photo metrics and crash-log metrics for this run were not captured in this repository.
 
+## Photo-mode live co-op test
+
+- Date: 2026-12-10, final test15 package, two local Cyberpunk 2077 2.5 instances.
+- Mode: standard Equipment-EX 1.3.3 (no WEAVE). The WEAVE 1.6.4 package still compiles; its last runtime co-op confirmation remains 2026-12-09.
+- Result: the partner's head, hair, headwear, mask and technosight appeared on the received photo double. Pose-menu outfit changes settled as one visible update. An empty photo outfit cleared the partner. The normal partner body also showed the BLU mask outside photo mode.
+- Receiver status examples: `partner slots 77; mask true; wreath true`; `head ok ...&TPP` or `head ok unreadable`; `headgear [OutfitSlots.Head ok ...&TPP ...]`; `settled true`; `headwear removed ...; stale removed ...`.
+- The final test used the same native DLL hash and 14-file payload as the release package.
+
 ## Live co-op test
 
 - Date: 2026-12-07. This is the v1.31 standard Equipment-EX run.
@@ -57,7 +65,7 @@
 
 ## Remaining limitations
 
-- Photo accessory completeness is not proven by slot-map delivery; the spider/visor attachment remains experimental.
+- The head, hair, headwear, mask and technosight path passed the v1.32.1 photo test; the special spider/visor attachment remains experimental.
 - The specific curly-apostrophe pose case remains covered by the earlier 515-case harness, not by this session.
 - Photo-edit notifications were not exercised in this session (`photo-receiver.log` recorded zero NCR1 edit pulses).
 - The v1.32 WEAVE co-op path passed a tester confirmation on 2026-12-09. Detailed metrics for that run were not captured in this repository.
