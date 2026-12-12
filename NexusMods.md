@@ -45,13 +45,15 @@ Check the conflict rules and deploy again.
 2. Install NightCoop 0.2.2-beta, Equipment-EX 1.3.3 and ArchiveXL first. Install WEAVE 1.7.0 first if you use it.
 3. Disable older versions of this bridge, older photo-slot packages and any older ArchiveXL package.
 4. Install the v1.32.3 ZIP, enable it and deploy. In the FOMOD choose:
-   - [b]Standard Equipment-EX (no WEAVE)[/b] if WEAVE is not installed. This installs the bridge [b]EquipmentEx.reds[/b].
-   - [b]WEAVE installed[/b] if WEAVE is installed. This leaves WEAVE's [b]EquipmentEx.reds[/b] in place.
+  - [b]Standard Equipment-EX (no WEAVE)[/b] if WEAVE is not installed. This installs the bridge [b]EquipmentEx.reds[/b].
+  - [b]WEAVE installed[/b] if WEAVE is installed. This leaves WEAVE's [b]EquipmentEx.reds[/b] in place.
 5. Resolve conflicts so this bridge wins:
-   - [b]red4ext/plugins/NightCoop/NightCoop.dll[/b] over NightCoop.
-   - [b]r6/scripts/EquipmentEx/EquipmentEx.Global.reds[/b] over Equipment-EX and WEAVE.
-   - In standard mode, [b]r6/scripts/EquipmentEx/EquipmentEx.reds[/b] over Equipment-EX.
-   - In WEAVE mode, [b]r6/scripts/EquipmentEx/EquipmentEx.reds[/b] from WEAVE must stay the winner.
+  - IN SHORT: place EEXBridge so it loads: NightCoop -> WEAVE if present -> NightCoop EquipmentEX Bridge
+  - Longer explanation:
+  - [b]red4ext/plugins/NightCoop/NightCoop.dll[/b] over NightCoop.
+  - [b]r6/scripts/EquipmentEx/EquipmentEx.Global.reds[/b] over Equipment-EX and WEAVE.
+  - In standard mode, [b]r6/scripts/EquipmentEx/EquipmentEx.reds[/b] over Equipment-EX.
+  - In WEAVE mode, [b]r6/scripts/EquipmentEx/EquipmentEx.reds[/b] from WEAVE must stay the winner.
 6. Keep Equipment-EX 1.3.3 enabled for its other files, including [b]EquipmentEx.Localization.reds[/b].
 7. Restart every participating game.
 
@@ -60,9 +62,9 @@ Check the conflict rules and deploy again.
 2. Install NightCoop, Equipment-EX and their dependencies first. Install WEAVE if you use it.
 3. Back up the files you will replace.
 4. Copy the [b][u]contents[/u][/b] of the package's payload folder into the game root, accepting replacements.
-   Do not copy payload itself or the fomod folder.
+  Do not copy payload itself or the fomod folder.
 5. If you use standard Equipment-EX, copy the package's [b]r6/scripts/EquipmentEx/EquipmentEx.reds[/b].
-   If you use WEAVE, keep WEAVE's [b]EquipmentEx.reds[/b] and do not copy the bridge copy over it.
+  If you use WEAVE, keep WEAVE's [b]EquipmentEx.reds[/b] and do not copy the bridge copy over it.
 6. The bridge DLL must replace [b]Cyberpunk 2077\red4ext\plugins\NightCoop\NightCoop.dll[/b].
 7. Merge the photo settings below and restart.
 
@@ -96,7 +98,7 @@ This remains an experimental community patch:
 - The specific curly-apostrophe pose case remains covered by the earlier 515-case harness.
 - Changing the vehicle camera quickly can make cyberware overlay the first-person view.
 - Apparel can still disappear at distance because of its own LOD configuration.
-  The main bridge does not include a blanket LOD fix.
+  The main bridge does not include a blanket LOD fix.
 - Two copies of the same clothing record in different slots are rejected by the current protocol.
 - SmartFrames synchronization is not implemented.
 
