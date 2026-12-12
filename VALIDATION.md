@@ -60,7 +60,16 @@
 - Date: 2026-12-09, WEAVE 1.6.4.
 - Result: tester confirmed the v1.32 WEAVE package works in co-op.
 - Detailed peer handshake, slot-map counts, photo metrics and crash-log metrics for this run were not captured in this repository.
-- WEAVE 1.7.0 was compile-tested on 2026-12-12 but not re-tested in co-op.
+- WEAVE 1.7.0 with the merged bridge Global passed a two-instance runtime test on 2026-12-12; see below.
+
+## WEAVE 1.7.0 merged-Global runtime test
+
+- Date: 2026-12-12, two-instance double session.
+- Setup: WEAVE 1.7.0 `EquipmentEx.reds`, the merged bridge `EquipmentEx.Global.reds` winning the conflict, bridge scripts, Equipment-EX 1.3.3 and NightCoop 0.2.2-beta.
+- Redscript: compilation complete with zero errors at 04:32:27.
+- Co-op: the guest joined over a direct LAN connection (4 ms); `eulaliaworks.eex_bridge` `0.2.2-port.2` and `eulaliaworks.eex_photo` `0.2.2-photo.5.6` matched on the peer.
+- Photo receiver: exact slot maps accepted (7 EX items in the tested map), photo component attached, 11 slot maps accepted cumulatively, 0 refused; the photo bridge sent 29 and received 14 messages.
+- Unload was clean at 04:34 and no new crash was observed.
 
 ## Photo-mode live co-op test
 
@@ -85,6 +94,6 @@
 - The head, hair, headwear, mask and technosight path passed the v1.32.1 photo test; the special spider/visor attachment remains experimental.
 - The specific curly-apostrophe pose case remains covered by the earlier 515-case harness, not by this session.
 - Photo-edit notifications were not exercised in this session (`photo-receiver.log` recorded zero NCR1 edit pulses).
-- The v1.32 WEAVE co-op path passed a tester confirmation on 2026-12-09 on WEAVE 1.6.4. Detailed metrics for that run were not captured in this repository. WEAVE 1.7.0 passed the 2026-12-12 compile test only; runtime co-op on 1.7.0 remains open.
+- The v1.32 WEAVE co-op path passed a tester confirmation on 2026-12-09 on WEAVE 1.6.4. Detailed metrics for that run were not captured in this repository. WEAVE 1.7.0 with the merged bridge Global passed a two-instance photo session on 2026-12-12.
 - WEAVE mode uses WEAVE's delayed-callback behavior. The NightCoop delayed-callback guards are part of the standard Equipment-EX file only. WEAVE 1.7.0 additionally requires RedFunctions; the bridge does not import it.
 - These checks do not establish every outfit, animation, gender combination, player count or third-party mod.

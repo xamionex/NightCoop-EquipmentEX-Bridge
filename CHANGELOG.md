@@ -6,7 +6,7 @@
 - The bridge Global keeps the NightCoop local-player guards and the received-photo `SetupInventory` and `OnItemAddedToSlot` exclusions. The bridge Global must win over Equipment-EX and over WEAVE in both modes; WEAVE 1.7.0 ships its own Global, so installing WEAVE after the bridge overwrites those guards.
 - The merged bridge Global is a strict superset of WEAVE 1.7.0's Global: none of the 1.7.0 lines are dropped.
 - Compile tests on 2026-12-12: full installed set with WEAVE 1.7.0 and the bridge Global winning, zero errors; full set with WEAVE 1.6.4, zero errors; isolated standard mode without RedFunctions, zero errors; isolated standard mode with RedFunctions, zero errors.
-- WEAVE 1.6.4 and 1.7.0 both remain supported. The WEAVE runtime co-op confirmation is still the 2026-12-09 WEAVE 1.6.4 run; runtime co-op on 1.7.0 with the bridge Global winning is not yet validated.
+- WEAVE 1.6.4 and 1.7.0 both remain supported. A two-instance photo session on 2026-12-12 with WEAVE 1.7.0 and the merged bridge Global compiled with zero errors, matched both bridge mods over direct LAN and accepted 11 exact photo slot maps with 0 refused. The 2026-12-09 tester co-op run on WEAVE 1.6.4 remains the broader WEAVE co-op confirmation.
 
 ## v1.32.2 / source v5.8 / NightCoop 0.2.2 / Equipment-EX 1.3.3 / WEAVE 1.7.0
 

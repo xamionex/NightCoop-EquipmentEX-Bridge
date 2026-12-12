@@ -86,7 +86,7 @@ and an empty photo outfit cleared the partner.
 The v1.32.3 script set compiles against Equipment-EX 1.3.3, WEAVE 1.6.4 and WEAVE 1.7.0 with the bridge Global winning, and in standard mode with and without RedFunctions, all with zero errors.
 The bridge Global now carries WEAVE 1.7.0's RedFunctions additions behind ModuleExists guards, so it must win the EquipmentEx.Global.reds conflict over both Equipment-EX and WEAVE.
 The last WEAVE runtime co-op confirmation is the v1.32 package on WEAVE 1.6.4 from 2026-12-09;
-WEAVE 1.7.0 runtime co-op was not re-tested in this release.
+a two-instance photo session on 2026-12-12 with WEAVE 1.7.0 and the merged Global compiled with zero errors and accepted 11 exact slot maps with 0 refused.
 The v1.32 package also loaded an existing Equipment-EX 1.3.3 save in single-player on 2026-12-08.
 The v1.31 standard Equipment-EX package passed the earlier live co-op test on 2026-12-07 and received 65 exact slot maps without a new crash.
 

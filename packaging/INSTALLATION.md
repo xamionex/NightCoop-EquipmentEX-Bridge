@@ -90,7 +90,8 @@ carries WEAVE 1.7.0's RedFunctions additions behind ModuleExists guards, so let
 the bridge win `r6/scripts/EquipmentEx/EquipmentEx.Global.reds` over WEAVE too.
 The WEAVE mode loaded an existing Equipment-EX 1.3.3 save in single-player on
 2026-12-08 and was confirmed working in co-op on 2026-12-09 on WEAVE 1.6.4.
-WEAVE 1.7.0 runtime co-op with the merged Global was not re-tested in this
-release. The v1.32.1 standard photo test on 2026-12-10 verified the partner's
+A two-instance photo session on 2026-12-12 with WEAVE 1.7.0 and the merged
+Global compiled with zero errors and accepted 11 exact slot maps with 0
+refused. The v1.32.1 standard photo test on 2026-12-10 verified the partner's
 head, hair, headwear, mask and technosight, one-step outfit changes and the
 empty outfit. The special spider/visor attachment remains experimental.
