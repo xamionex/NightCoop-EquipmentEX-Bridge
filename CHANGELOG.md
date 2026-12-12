@@ -1,5 +1,22 @@
 # Changelog
 
+## v1.32.3 / source v5.8 / NightCoop 0.2.2 / Equipment-EX 1.3.3 / WEAVE 1.7.0
+
+- Merge WEAVE 1.7.0's `EquipmentEx.Global.reds` additions into the bridge Global. The bridge Global now imports `RedFunctions.Api0_17_0` and applies the `RedFunctions.Game250` guard on `HasLongSleeves`, both behind `ModuleExists` checks so standard installations without RedFunctions still compile with the guards off.
+- The bridge Global keeps the NightCoop local-player guards and the received-photo `SetupInventory` and `OnItemAddedToSlot` exclusions. The bridge Global must win over Equipment-EX and over WEAVE in both modes; WEAVE 1.7.0 ships its own Global, so installing WEAVE after the bridge overwrites those guards.
+- The merged bridge Global is a strict superset of WEAVE 1.7.0's Global: none of the 1.7.0 lines are dropped.
+- Compile tests on 2026-12-12: full installed set with WEAVE 1.7.0 and the bridge Global winning, zero errors; full set with WEAVE 1.6.4, zero errors; isolated standard mode without RedFunctions, zero errors; isolated standard mode with RedFunctions, zero errors.
+- WEAVE 1.6.4 and 1.7.0 both remain supported. The WEAVE runtime co-op confirmation is still the 2026-12-09 WEAVE 1.6.4 run; runtime co-op on 1.7.0 with the bridge Global winning is not yet validated.
+
+## v1.32.2 / source v5.8 / NightCoop 0.2.2 / Equipment-EX 1.3.3 / WEAVE 1.7.0
+
+- Add WEAVE 1.7.0 support. The bridge payload scripts are unchanged; the standard setup with WEAVE 1.7.0 installed and the WEAVE mode both compile with the game's redscript compiler and zero errors. WEAVE 1.6.4 was compile-checked again with zero errors on 2026-12-12.
+- WEAVE 1.7.0 keeps the public `GetEquippedItemInSlot`, `RestoreVisualInSlot` and `GetUsedSlots` API and the `WEAVE` module marker used by the bridge.
+- WEAVE 1.7.0 now requires RedFunctions for its `RedFunctions.Api0_17_0` import. The bridge does not import or ship RedFunctions.
+- WEAVE 1.7.0 adds `EquipmentEx_Api1_6_3.reds`. The bridge does not ship that marker, so the two packages do not duplicate the module.
+- WEAVE 1.6.4 remains supported. The WEAVE runtime and co-op confirmation is still the 2026-12-09 WEAVE 1.6.4 run; WEAVE 1.7.0 runtime co-op was not re-validated in this round.
+- The v1.32.1 standard photo result from 2026-12-10 remains the last runtime photo confirmation.
+
 ## v1.32.1 / source v5.8 / NightCoop 0.2.2 / Equipment-EX 1.3.3 / WEAVE 1.6.4
 
 - Photo mode now shows the partner's head, hair, headwear, masks and face accessories. The bridge repairs TPP item appearances, registers EEX slots on the normal player body records, and stops NightCoop from re-adding the previous face item.

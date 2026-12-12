@@ -16,7 +16,7 @@ import zipfile
 ROOT = Path(__file__).resolve().parent
 SRC = ROOT / 'src'
 PACKAGING = ROOT / 'packaging'
-DEFAULT_VERSION = '1.32.1'
+DEFAULT_VERSION = '1.32.3'
 PACKAGE_PREFIX = 'EulaliaWorks NightCoop-EquipmentEX-Bridge-v'
 SWITCHES = PACKAGING / 'switches.txt'
 DOCS = ['CHANGELOG.md', 'THIRD-PARTY.md', 'VALIDATION.md']
@@ -112,7 +112,7 @@ def main():
             'game': '2.5',
             'nightcoop': '0.2.2-beta',
             'equipment_ex': '1.3.3',
-            'weave': '1.6.4-optional',
+            'weave': '1.7.0-optional',
             'archive_xl': '1.28.13',
             'native_port': '0.2.2',
             'source_sha256': source_hash,
@@ -158,7 +158,7 @@ def main():
             '              <typeDescriptor><type name="Recommended"/></typeDescriptor>',
             '            </plugin>',
             '            <plugin name="WEAVE installed">',
-            '              <description>Do not install the bridge copy. Use the EquipmentEx.reds bundled with WEAVE. The bridge scripts detect WEAVE and use its public outfit API.</description>',
+            '              <description>Do not install the bridge copy. Use the EquipmentEx.reds bundled with WEAVE 1.7.0 or 1.6.4. The bridge scripts detect WEAVE and use its public outfit API.</description>',
             '              <files />',
             '              <typeDescriptor><type name="Optional"/></typeDescriptor>',
             '            </plugin>',

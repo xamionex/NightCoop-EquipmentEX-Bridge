@@ -1,7 +1,8 @@
 # Installation
 
 This is the NightCoop 0.2.2-beta / Equipment-EX 1.3.3 bridge package v{version}
-for Cyberpunk 2077 2.5. It also supports the optional WEAVE 1.6.4 extension.
+for Cyberpunk 2077 2.5. It also supports the optional WEAVE 1.7.0 extension
+(1.6.4 also works).
 It contains a modified NightCoop core DLL and is not a purely SDK-based addon.
 
 ## Requirements
@@ -12,9 +13,10 @@ It contains a modified NightCoop core DLL and is not a purely SDK-based addon.
 - ArchiveXL
 - RED4ext, redscript, TweakXL, Codeware and Cyber Engine Tweaks
 
-For WEAVE, also install WEAVE 1.6.4 and its dependencies: Inventory Adjustments
-Hub, Mod Settings, RedData, RedFileSystem, RedFunctions, Redscript Configuration
-Framework and Input Loader.
+For WEAVE, also install WEAVE 1.7.0 (or 1.6.4) and its dependencies: Inventory
+Adjustments Hub, Mod Settings, RedData, RedFileSystem, RedFunctions, Redscript
+Configuration Framework and Input Loader. WEAVE 1.7.0 requires RedFunctions;
+the bridge itself does not import it.
 
 Every participant must use the same NightCoop build, this bridge package and
 matching cosmetic files.
@@ -31,7 +33,8 @@ matching cosmetic files.
 4. Let the bridge win `red4ext/plugins/NightCoop/NightCoop.dll` over the stock
    NightCoop 0.2.2 file. The bridge DLL is the patched 0.2.2 build.
 5. Let the bridge win `r6/scripts/EquipmentEx/EquipmentEx.Global.reds` over
-   Equipment-EX.
+   Equipment-EX and over WEAVE. WEAVE 1.7.0 ships its own Global; the bridge
+   copy is a superset with the received-photo guards and 1.7.0's additions.
 6. In standard mode, also let the bridge win
    `r6/scripts/EquipmentEx/EquipmentEx.reds` over Equipment-EX.
    In WEAVE mode, WEAVE must win `EquipmentEx.reds` over Equipment-EX.
@@ -51,8 +54,8 @@ installation and ArchiveXL.
 - Standard Equipment-EX: also copy the payload's
   `r6/scripts/EquipmentEx/EquipmentEx.reds` over Equipment-EX.
 - WEAVE: do not copy that file. Use WEAVE's `EquipmentEx.reds`. Copy the rest of
-  the payload. The bridge's `EquipmentEx.Global.reds` must still replace
-  Equipment-EX's copy.
+  the payload. The bridge's `EquipmentEx.Global.reds` must still replace both
+  Equipment-EX's and WEAVE's copy.
 
 Merge `switches.txt` instead of replacing a personal file.
 
@@ -80,9 +83,14 @@ Do not apply this package to NightCoop 2.31 or a different build.
 
 ## Status
 
-The v1.32.1 scripts compile against both Equipment-EX 1.3.3 and WEAVE 1.6.4. The
-WEAVE mode loaded an existing Equipment-EX 1.3.3 save in single-player on
-2026-12-08 and was confirmed working in co-op on 2026-12-09. The v1.32.1
-standard photo test on 2026-12-10 verified the partner's head, hair, headwear,
-mask and technosight, one-step outfit changes and the empty outfit. The special
-spider/visor attachment remains experimental.
+The v1.32.3 scripts compile against Equipment-EX 1.3.3, WEAVE 1.6.4 and WEAVE
+1.7.0 with the bridge Global winning over WEAVE's copy, and in standard mode
+with and without RedFunctions, all with zero errors. The bridge Global now
+carries WEAVE 1.7.0's RedFunctions additions behind ModuleExists guards, so let
+the bridge win `r6/scripts/EquipmentEx/EquipmentEx.Global.reds` over WEAVE too.
+The WEAVE mode loaded an existing Equipment-EX 1.3.3 save in single-player on
+2026-12-08 and was confirmed working in co-op on 2026-12-09 on WEAVE 1.6.4.
+WEAVE 1.7.0 runtime co-op with the merged Global was not re-tested in this
+release. The v1.32.1 standard photo test on 2026-12-10 verified the partner's
+head, hair, headwear, mask and technosight, one-step outfit changes and the
+empty outfit. The special spider/visor attachment remains experimental.

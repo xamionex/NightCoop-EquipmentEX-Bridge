@@ -26,14 +26,30 @@
 
 - Compiler: the game's `engine/tools/scc.exe`, run outside the game against a temporary copy of `r6/scripts` and the plugin scripts.
 - Standard mode: bridge `EquipmentEx.reds` plus Equipment-EX 1.3.3. Compilation complete.
-- WEAVE mode: WEAVE 1.6.4 `EquipmentEx.reds` plus the bridge scripts. Compilation complete.
+- WEAVE mode: WEAVE `EquipmentEx.reds` plus the bridge scripts. Compilation complete.
 - The WEAVE mode uses WEAVE's public `OutfitSystem.GetEquippedItemInSlot` and `RestoreVisualInSlot`; the standard mode uses the bridge `NightCoopReadConfiguredItem` and `ReapplyOutfitAfterVehicleChange`.
+
+### WEAVE 1.7.0 compile test
+
+- Date: 2026-12-12.
+- Compiler: the same game `engine/tools/scc.exe`, run with Wine against the base game script cache and a temporary copy of the installed `r6/scripts` set plus the plugin scripts.
+- Baseline: the installed script set with WEAVE 1.6.4 compiled with zero errors, matching the in-game redscript log before the test.
+- WEAVE 1.6.4 re-check: WEAVE 1.6.4 `EquipmentEx.reds` plus the bridge scripts and bridge `EquipmentEx.Global.reds` compiled with zero errors on 2026-12-12.
+- Standard setup with WEAVE 1.7.0 installed: WEAVE 1.7.0 `WEAVE`, `EquipmentEx.reds`, `EquipmentEx_Api1_6_3.reds` and storage files plus the bridge scripts and bridge `EquipmentEx.Global.reds`. Zero errors.
+- WEAVE mode: WEAVE 1.7.0 `EquipmentEx.reds` and `EquipmentEx.Global.reds` plus the bridge scripts. Zero errors.
+- No bridge source changes were needed for the 1.7.0 compatibility check. Both versions keep the public `GetEquippedItemInSlot`, `RestoreVisualInSlot`, `GetUsedSlots`, `IsActive`, `IsOutfitSlot`, `GetOutfitSlots` and `GetInstance` API and the `WEAVE` module marker. WEAVE 1.6.4 was compile-checked again on 2026-12-12 with zero errors.
+- WEAVE 1.7.0 now ships `EquipmentEx_Api1_6_3.reds`; the bridge does not ship it, so the packages do not duplicate the module.
+- WEAVE 1.7.0 requires RedFunctions for its unguarded `RedFunctions.Api0_17_0` import in `EquipmentEx.Global.reds`.
+- The bridge Global must win over WEAVE's Global in WEAVE mode. WEAVE 1.6.4 shipped no Global; 1.7.0 does, so an install that puts WEAVE after the bridge drops the bridge's received-photo guards.
+- v1.32.3 merges the 1.7.0 Global-only additions into the bridge Global: the `RedFunctions.Api0_17_0` import and the `RedFunctions.Game250` guard on `HasLongSleeves`, both behind `ModuleExists` checks. The merged bridge Global is a strict superset of WEAVE 1.7.0's Global.
+- Compile matrix on 2026-12-12, all zero errors: full installed set with WEAVE 1.7.0 and the merged bridge Global winning; full installed set with WEAVE 1.6.4; isolated standard mode without WEAVE and without RedFunctions; isolated standard mode with RedFunctions.
+- The 1.7.0 archive replaces the installed WEAVE files and adds `archive/pc/mod/WEAVE.archive`; the repository does not install these files.
 - WEAVE single-player runtime load passed on 2026-12-08: the game started and loaded an existing Equipment-EX 1.3.3 save after the Proton prefix was reset. The earlier startup access violation was a prefix issue, not the bridge.
-- WEAVE runtime co-op was confirmed working by a tester on 2026-12-09.
+- WEAVE runtime co-op was confirmed working by a tester on 2026-12-09 on WEAVE 1.6.4. WEAVE 1.7.0 runtime co-op with the merged bridge Global is not yet validated.
 
 ## WEAVE runtime load test
 
-- Date: 2026-12-08.
+- Date: 2026-12-08, WEAVE 1.6.4.
 - Setup: WEAVE 1.6.4 `EquipmentEx.reds`, bridge `EquipmentEx.Global.reds` and bridge scripts, Equipment-EX 1.3.3 with its dependencies.
 - Result: the game started and loaded an existing Equipment-EX 1.3.3 save. The earlier access violation at startup was caused by a stale Proton prefix and disappeared after the prefix was reset.
 - Bridge registration: `eulaliaworks.eex_bridge` `0.2.2-port.2`; photo registration `0.2.2-photo.5.6`.
@@ -41,9 +57,10 @@
 
 ## WEAVE live co-op test
 
-- Date: 2026-12-09.
+- Date: 2026-12-09, WEAVE 1.6.4.
 - Result: tester confirmed the v1.32 WEAVE package works in co-op.
 - Detailed peer handshake, slot-map counts, photo metrics and crash-log metrics for this run were not captured in this repository.
+- WEAVE 1.7.0 was compile-tested on 2026-12-12 but not re-tested in co-op.
 
 ## Photo-mode live co-op test
 
@@ -68,6 +85,6 @@
 - The head, hair, headwear, mask and technosight path passed the v1.32.1 photo test; the special spider/visor attachment remains experimental.
 - The specific curly-apostrophe pose case remains covered by the earlier 515-case harness, not by this session.
 - Photo-edit notifications were not exercised in this session (`photo-receiver.log` recorded zero NCR1 edit pulses).
-- The v1.32 WEAVE co-op path passed a tester confirmation on 2026-12-09. Detailed metrics for that run were not captured in this repository.
-- WEAVE mode uses WEAVE's delayed-callback behavior. The NightCoop delayed-callback guards are part of the standard Equipment-EX file only.
+- The v1.32 WEAVE co-op path passed a tester confirmation on 2026-12-09 on WEAVE 1.6.4. Detailed metrics for that run were not captured in this repository. WEAVE 1.7.0 passed the 2026-12-12 compile test only; runtime co-op on 1.7.0 remains open.
+- WEAVE mode uses WEAVE's delayed-callback behavior. The NightCoop delayed-callback guards are part of the standard Equipment-EX file only. WEAVE 1.7.0 additionally requires RedFunctions; the bridge does not import it.
 - These checks do not establish every outfit, animation, gender combination, player count or third-party mod.

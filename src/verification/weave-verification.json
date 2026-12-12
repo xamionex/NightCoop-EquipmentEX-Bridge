@@ -1,18 +1,30 @@
 {
   "success": true,
   "compiler": "Cyberpunk 2077 engine/tools/scc.exe",
-  "weave_version": "1.6.4",
+  "weave_version": "1.7.0",
+  "weave_versions_validated": ["1.6.4", "1.7.0"],
+  "weave_version_compile_results": {
+    "1.6.4": "full installed set with the bridge Global winning, zero errors on 2026-12-12",
+    "1.7.0": "full installed set with the bridge Global winning, zero errors on 2026-12-12"
+  },
   "equipment_ex": "1.3.3",
   "standard_mode_compile": true,
   "weave_mode_compile": true,
+  "standard_mode_compile_without_redfunctions": true,
+  "standard_mode_compile_with_redfunctions": true,
+  "compile_test_date": "2026-12-12",
+  "compile_test_scope": "game scc.exe on a temporary copy of the installed r6/scripts set; four tests: full set with WEAVE 1.7.0 and the bridge Global winning, full set with WEAVE 1.6.4, isolated standard mode without RedFunctions, isolated standard mode with RedFunctions; all zero errors",
+  "bridge_global": "v1.32.3 merges WEAVE 1.7.0's RedFunctions.Api0_17_0 import and RedFunctions.Game250 guard on HasLongSleeves into the bridge Global behind ModuleExists checks. The bridge Global is a strict superset of WEAVE 1.7.0's Global and must win the EquipmentEx.Global.reds conflict in WEAVE mode.",
   "standard_mode": "bridge EquipmentEx.reds plus Equipment-EX 1.3.3",
-  "weave_mode": "WEAVE EquipmentEx.reds plus bridge scripts",
+  "weave_mode": "WEAVE EquipmentEx.reds plus bridge scripts and bridge EquipmentEx.Global.reds",
   "weave_runtime_tested": true,
+  "weave_runtime_version": "1.6.4",
   "weave_runtime_load_tested": true,
   "weave_runtime_load_date": "2026-12-08",
   "weave_runtime_load_scope": "single-player load of an existing Equipment-EX 1.3.3 save",
   "weave_coop_tested": true,
+  "weave_coop_test_version": "1.6.4",
   "weave_coop_test_date": "2026-12-09",
   "weave_coop_test_result": "confirmed working by tester",
-  "notes": "WEAVE mode loaded an existing Equipment-EX 1.3.3 save after the Proton prefix was reset. The earlier startup access violation was a prefix issue, not the bridge. The v1.32 WEAVE package was confirmed working in co-op by a tester on 2026-12-09. Detailed peer handshake, slot-map, photo and vehicle metrics for the co-op run were not captured in this repository. WEAVE mode uses GetEquippedItemInSlot and RestoreVisualInSlot. Standard mode uses NightCoopReadConfiguredItem and ReapplyOutfitAfterVehicleChange."
+  "notes": "WEAVE 1.7.0 keeps the public API used by the bridge (GetEquippedItemInSlot, RestoreVisualInSlot, GetUsedSlots) and the WEAVE module marker. WEAVE 1.7.0 adds EquipmentEx_Api1_6_3.reds, which the bridge does not ship, so there is no duplicate module. WEAVE 1.7.0 ships its own EquipmentEx.Global.reds with a hard RedFunctions.Api0_17_0 import; installing WEAVE after the bridge overwrites the bridge's received-photo guards. The v1.32.3 bridge Global merges the 1.7.0 additions behind ModuleExists checks, so it wins the conflict without requiring RedFunctions in standard mode. Runtime and co-op confirmation is from WEAVE 1.6.4 on 2026-12-08 and 2026-12-09; WEAVE 1.7.0 runtime co-op with the merged bridge Global was not re-validated in this round. WEAVE mode uses GetEquippedItemInSlot and RestoreVisualInSlot. Standard mode uses NightCoopReadConfiguredItem and ReapplyOutfitAfterVehicleChange."
 }

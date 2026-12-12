@@ -1,4 +1,6 @@
 // EquipmentEx 1.3.3
+@if(ModuleExists("RedFunctions.Api0_17_0"))
+import RedFunctions.Api0_17_0.*
 import EquipmentEx.{CompatibilityManager, OutfitSystem, WardrobeCache, ArchivePopup, RequirementsPopup}
 import EquipmentEx.{CompatibilityManager, ConflictsPopup, RequirementsPopup}
 import EquipmentEx.OutfitSystem
@@ -267,6 +269,7 @@ GameInstance.GetDelaySystem(this.m_owner.GetGame()).DelayCallback(EquipmentSyste
 }
 }
 }
+@if(ModuleExists("RedFunctions.Game250"))
 @wrapMethod(EquipmentSystemPlayerData)
 public final static func HasLongSleeves(puppet: wref<ScriptedPuppet>) -> Bool {
 if !IsDefined(puppet) { return wrappedMethod(puppet); }
