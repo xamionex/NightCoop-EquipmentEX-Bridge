@@ -1,4 +1,4 @@
-"""Reproduce the NightCoop 0.2.2 (game 2.5) Equipment-EX port DLL.
+"""Reproduce the NightCoop 0.2.3 (game 2.51) Equipment-EX port DLL.
 
 No downloads, game discovery, installation, process access or system changes.
 This writes only the explicitly named NEW output file. Python 3 standard library.
@@ -55,4 +55,4 @@ if __name__ == '__main__':
     result = patched_bytes(args.input.read_bytes(), recipe)
     with args.output.open('xb') as stream:
         stream.write(result)
-    print('Created verified 0.2.2 port DLL:', args.output)
+    print('Created verified 0.2.3 port DLL:', args.output)

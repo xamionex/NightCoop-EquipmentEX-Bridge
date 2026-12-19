@@ -2,20 +2,29 @@
 
 ## Reproducible native recipe
 
-- Input: stock NightCoop 0.2.2-beta 2.5 `NightCoop.dll`.
-- Input SHA256: `962DDC7BB525F8FE54D3E42FC29FCE4C639570C706C8493249C94F675139329E`.
-- Output SHA256: `5EBEA7DE1D00EB12DF5C60E55F3D5E75C261E18485ACFFA42426C7E472A08B70`.
-- Input size: `27265024` bytes. Output size: `27265536` bytes.
-- `apply_native_patch.py` reproduces the output byte-for-byte from the pinned input. It verifies every original range, rejects overlaps, appends the `.ewex` raw data and checks the final hash before writing.
+- Input: stock NightCoop 0.2.3-beta 2.51 `NightCoop.dll`.
+- Input SHA256: `278F6BD3969E8D11FC5C784628F94D6E20813D7FB9A49D286EBF5271BF0F4871`.
+- Output SHA256: `E4103110627B23F1226F60819E812D5C78205E4B96B322E6350B974653CDFA24`.
+- Input size: `32178176` bytes. Output size: `32178688` bytes.
+- `apply_native_patch.py` reproduces the output byte for byte from the pinned input. It verifies every original range, rejects overlaps, appends the `.ewex` raw data and checks the final hash before writing.
 
 ## Static native checks
 
-- Reader body at `0x1807B504D`, 205 bytes, calls `0x18013B2D0`, `0x180172320` and `0x180164930`.
-- Main caller buffer at `0x1807A978A`, validations at `0x1807A9794` and `0x1807A979F`, conversion block at `0x1807A97CE`, diagnostic read at `0x1807A98AF`.
-- Selector call at `0x1807AFF12` targets `.ewex` at `0x182D9F000`.
-- 54 slot names are present at the pointer table `0x1812AFC80`; the CRC32 table is at `0x1812AF7D0`; the table end is `0x1812AFE30`.
-- PE section table: seven sections, `.ewex` virtual size `0x70`, raw size `0x200`, raw offset `0x1A00800`, characteristics `0x60000020`.
-- Pose CRC load at file offset `0xE6D0A3` is `41 0F B6 09`.
+- Reader body at `0x1808ECF4A` calls `0x180158A10`, `0x180191FD0` and `0x180181620`, then jumps to the stock epilogue at `0x1808ED100`.
+- Main caller block at `0x1808E126A` loads the 16-byte ItemID and jumps to `0x1808E139B`.
+- The other reader call sites in `0x1808E3540` and `0x1808F0360` were inspected. Each output buffer has 16 free bytes.
+- Selector call at `0x1808E74AA` targets `.ewex` at `0x1832BB000`.
+- The 54 slot names and the CRC32 table are identical to 0.2.2. The pointer table is at `0x181696D20` and the CRC32 table at `0x1816967B0`.
+- PE section table: seven sections, `.ewex` virtual size `0x70`, raw size `0x200`, raw offset `0x1EB0000`, characteristics `0x60000020`.
+- Pose CRC load at file offset `0x1046213` is `41 0F B6 09`.
+
+## 0.2.3 compile test
+
+- Date: 2026-12-19, game `engine/tools/scc.exe` under Wine on temporary copies of the installed scripts plus the NightCoop 0.2.3 plugin and flight scripts.
+- Full installed set with WEAVE 1.7.0 and the bridge Global: zero errors.
+- Full installed set with the bridge `EquipmentEx.reds` and without WEAVE: zero errors.
+- Minimal standard set with Codeware, ArchiveXL and TweakXL, without WEAVE or RedFunctions: zero errors.
+- No 0.2.3 build has been run in game yet. The runtime sections below are from NightCoop 0.2.2.
 
 ## Lua checks
 

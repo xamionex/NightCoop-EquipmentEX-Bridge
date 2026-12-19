@@ -3,7 +3,7 @@ An unofficial compatibility patch for Equipment-EX and NightCoop.
 
 It makes the outfit Equipment-EX has configured visible on the other player, preserves the full item identity and extra-slot placement, and adds the photo-mode handling needed for remote characters.
 
-Current release: [b]v1.32.3[/b] for [b]Cyberpunk 2077 2.5[/b], [b]NightCoop 0.2.2-beta[/b] (protocol 201), [b]Equipment-EX 1.3.3[/b] and optional [b]WEAVE 1.7.0[/b] (1.6.4 also supported).
+Current release: [b]v1.33.0[/b] for [b]Cyberpunk 2077 2.51[/b], [b]NightCoop 0.2.3-beta[/b], [b]Equipment-EX 1.3.3[/b] and optional [b]WEAVE 1.7.0[/b] (1.6.4 also supported).
 The photo path is [b]Photo Slot Recovery v5.7[/b] on the REDS side and [b]v5.6[/b] on the Lua side.
 
 [size=4][b]What it does[/b][/size]
@@ -26,15 +26,15 @@ Every player needs the same NightCoop build, bridge version, Equipment-EX setup 
 
 [size=4][b]Requirements[/b][/size]
 
-- Cyberpunk 2077 2.5
-- NightCoop 0.2.2-beta for game 2.5, protocol 201
+- Cyberpunk 2077 2.51
+- NightCoop 0.2.3-beta
 - Equipment-EX 1.3.3
 - WEAVE 1.7.0 is optional; 1.6.4 also compiles. Install it only if all participants use the same WEAVE setup. WEAVE 1.7.0 additionally requires RedFunctions.
 - ArchiveXL
 - RED4ext, redscript, TweakXL and Codeware
 - Cyber Engine Tweaks for the photo receiver and hair clock
 
-The bridge contains a modified NightCoop 0.2.2 DLL and modified Equipment-EX scripts.
+The bridge contains a modified NightCoop 0.2.3 DLL and modified Equipment-EX scripts.
 Installing or updating the original mods afterward can overwrite those files.
 Check the conflict rules and deploy again.
 
@@ -42,9 +42,9 @@ Check the conflict rules and deploy again.
 
 [size=4][b]Vortex or Amethyst[/b][/size]
 1. Fully close Cyberpunk 2077.
-2. Install NightCoop 0.2.2-beta, Equipment-EX 1.3.3 and ArchiveXL first. Install WEAVE 1.7.0 first if you use it.
+2. Install NightCoop 0.2.3-beta, Equipment-EX 1.3.3 and ArchiveXL first. Install WEAVE 1.7.0 first if you use it.
 3. Disable older versions of this bridge, older photo-slot packages and any older ArchiveXL package.
-4. Install the v1.32.3 ZIP, enable it and deploy. In the FOMOD choose:
+4. Install the v1.33.0 ZIP, enable it and deploy. In the FOMOD choose:
   - [b]Standard Equipment-EX (no WEAVE)[/b] if WEAVE is not installed. This installs the bridge [b]EquipmentEx.reds[/b].
   - [b]WEAVE installed[/b] if WEAVE is installed. This leaves WEAVE's [b]EquipmentEx.reds[/b] in place.
 5. Resolve conflicts so this bridge wins:
@@ -82,15 +82,8 @@ photo_double_respawn = off[/code]
 
 [b][size=4]Status and known issues[/size][/b]
 
-The v1.32.1 standard Equipment-EX package passed the two-instance photo test on 2026-12-10:
-the partner's head, hair, headwear, mask and technosight appeared, outfit changes settled as one update,
-and an empty photo outfit cleared the partner.
-The v1.32.3 script set compiles against Equipment-EX 1.3.3, WEAVE 1.6.4 and WEAVE 1.7.0 with the bridge Global winning, and in standard mode with and without RedFunctions, all with zero errors.
-The bridge Global now carries WEAVE 1.7.0's RedFunctions additions behind ModuleExists guards, so it must win the EquipmentEx.Global.reds conflict over both Equipment-EX and WEAVE.
-The last WEAVE runtime co-op confirmation is the v1.32 package on WEAVE 1.6.4 from 2026-12-09;
-a two-instance photo session on 2026-12-12 with WEAVE 1.7.0 and the merged Global compiled with zero errors and accepted 11 exact slot maps with 0 refused.
-The v1.32 package also loaded an existing Equipment-EX 1.3.3 save in single-player on 2026-12-08.
-The v1.31 standard Equipment-EX package passed the earlier live co-op test on 2026-12-07 and received 65 exact slot maps without a new crash.
+The v1.33.0 port to NightCoop 0.2.3 has been checked statically and by compile only. The native recipe passes its 21 structural checks and the scripts compile with zero errors with WEAVE 1.7.0, in standard mode, and in a minimal standard setup without RedFunctions. It has not been run in game or in co-op yet. The in-game results for this bridge so far come from v1.32.x on NightCoop 0.2.2.
+The bridge Global must win the EquipmentEx.Global.reds conflict over both Equipment-EX and WEAVE.
 
 This remains an experimental community patch:
 
@@ -135,4 +128,4 @@ NightCoop, ArchiveXL and Cyberpunk 2077 remain their authors' work.
 Source, native patch recipe and verification files: https://github.com/xamionex/NightCoop-EquipmentEX-Bridge
 
 Verified build: patched NightCoop.dll
-SHA256: 5EBEA7DE1D00EB12DF5C60E55F3D5E75C261E18485ACFFA42426C7E472A08B70
+SHA256: E4103110627B23F1226F60819E812D5C78205E4B96B322E6350B974653CDFA24

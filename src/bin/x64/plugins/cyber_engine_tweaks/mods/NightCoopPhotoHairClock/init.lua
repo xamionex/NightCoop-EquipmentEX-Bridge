@@ -162,7 +162,7 @@ registerForEvent('onUpdate', function(delta)
   protect('SDK update', function()
     if not M.registered then
       if NightCoopSdk.Version() <= 0 then return end
-      M.registered = NightCoopSdk.RegisterMod(ID, 'Equipment-EX photo slot bridge', '0.2.2-photo.5.6', 1, 257)
+      M.registered = NightCoopSdk.RegisterMod(ID, 'Equipment-EX photo slot bridge', '0.2.3-photo.5.6', 1, 257)
       if not M.registered then return end
       log('SDK channel registered')
     end

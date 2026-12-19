@@ -1,24 +1,95 @@
 {
   "success": true,
-  "source_sha256": "962DDC7BB525F8FE54D3E42FC29FCE4C639570C706C8493249C94F675139329E",
-  "patched_sha256": "5EBEA7DE1D00EB12DF5C60E55F3D5E75C261E18485ACFFA42426C7E472A08B70",
-  "source_size": 27265024,
-  "patched_size": 27265536,
+  "source_sha256": "278F6BD3969E8D11FC5C784628F94D6E20813D7FB9A49D286EBF5271BF0F4871",
+  "patched_sha256": "E4103110627B23F1226F60819E812D5C78205E4B96B322E6350B974653CDFA24",
   "checks": 21,
   "sections": 7,
   "slot_names": 54,
-  "reader_start": "0x1807B5040",
-  "reader_body_start": "0x1807B504D",
-  "reader_calls": [
-    "0x18013B2D0",
-    "0x180172320",
-    "0x180164930"
-  ],
-  "selector_va": "0x182D9F000",
-  "slot_pointer_table": "0x1812AFC80",
-  "slot_crc_table": "0x1812AF7D0",
-  "slot_table_end": "0x1812AFE30",
-  "pose_crc_file_offset": "0xE6D0A3",
-  "live_tested": true,
-  "verification_script": "native-patch/verify_native_port.py"
+  "live_tested": false,
+  "check_list": [
+    {
+      "name": "source sha256",
+      "ok": true
+    },
+    {
+      "name": "patched sha256",
+      "ok": true
+    },
+    {
+      "name": "seven sections",
+      "ok": true
+    },
+    {
+      "name": "size of code",
+      "ok": true
+    },
+    {
+      "name": "size of image",
+      "ok": true
+    },
+    {
+      "name": "ewex virtual size",
+      "ok": true
+    },
+    {
+      "name": "ewex raw size",
+      "ok": true
+    },
+    {
+      "name": "ewex raw offset",
+      "ok": true
+    },
+    {
+      "name": "ewex executable",
+      "ok": true
+    },
+    {
+      "name": "reader call 1",
+      "ok": true
+    },
+    {
+      "name": "reader call 2",
+      "ok": true
+    },
+    {
+      "name": "reader call 3",
+      "ok": true
+    },
+    {
+      "name": "reader epilogue jump",
+      "ok": true
+    },
+    {
+      "name": "selector call",
+      "ok": true
+    },
+    {
+      "name": "pose crc",
+      "ok": true
+    },
+    {
+      "name": "caller identity load",
+      "ok": true
+    },
+    {
+      "name": "caller block jump",
+      "ok": true
+    },
+    {
+      "name": "54 slot names",
+      "ok": true
+    },
+    {
+      "name": "first slot",
+      "ok": true
+    },
+    {
+      "name": "last slot",
+      "ok": true
+    },
+    {
+      "name": "crc table",
+      "ok": true
+    }
+  ]
 }

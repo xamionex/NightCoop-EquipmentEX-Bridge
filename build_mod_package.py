@@ -1,6 +1,6 @@
 """Build the Amethyst/Vortex bridge package from the checked-in source.
 
-The package contains the patched NightCoop 0.2.2 DLL, the bridge scripts and
+The package contains the patched NightCoop 0.2.3 DLL, the bridge scripts and
 the runtime docs. It does not contain the stock NightCoop archive or any
 ArchiveXL DLL. The output ZIP is a release artifact, not a repository file.
 """
@@ -16,7 +16,7 @@ import zipfile
 ROOT = Path(__file__).resolve().parent
 SRC = ROOT / 'src'
 PACKAGING = ROOT / 'packaging'
-DEFAULT_VERSION = '1.32.3'
+DEFAULT_VERSION = '1.33.0'
 PACKAGE_PREFIX = 'EulaliaWorks NightCoop-EquipmentEX-Bridge-v'
 SWITCHES = PACKAGING / 'switches.txt'
 DOCS = ['CHANGELOG.md', 'THIRD-PARTY.md', 'VALIDATION.md']
@@ -39,7 +39,7 @@ def read(path):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--stock-dll', type=Path, required=True,
-                        help='official NightCoop 0.2.2 2.5 NightCoop.dll')
+                        help='official NightCoop 0.2.3 2.51 NightCoop.dll')
     parser.add_argument('--visor-archive', type=Path,
                         help='!EW_PsyVisor_FPP.archive from the v1.30 package')
     parser.add_argument('--output', type=Path,
@@ -109,12 +109,12 @@ def main():
             'package': package_name,
             'version': version,
             'files': {rel: sha256(p.read_bytes()) for rel, p in zip(payload_rel, payload_files)},
-            'game': '2.5',
-            'nightcoop': '0.2.2-beta',
+            'game': '2.51',
+            'nightcoop': '0.2.3-beta',
             'equipment_ex': '1.3.3',
             'weave': '1.7.0-optional',
             'archive_xl': '1.28.13',
-            'native_port': '0.2.2',
+            'native_port': '0.2.3',
             'source_sha256': source_hash,
             'patched_sha256': patched_hash,
             'agent_live_tested': False,

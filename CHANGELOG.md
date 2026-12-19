@@ -1,5 +1,14 @@
 # Changelog
 
+## v1.33.0 / source v5.8 / NightCoop 0.2.3 / Equipment-EX 1.3.3 / WEAVE 1.7.0
+
+- Port the native patch to NightCoop 0.2.3-beta (game 2.51). Input SHA256 `278F6BD3...`, patched SHA256 `E4103110...`, patched size `32178688` bytes.
+- Rebuild the configured-outfit reader for the recompiled function and its new script runtime targets.
+- Simplify the caller patch to a single block. Every 0.2.3 reader call site already has room for a 16-byte ItemID, so the output buffer is no longer moved.
+- Retarget the 54-slot preference leaf to the new name and CRC tables. The unsigned pose-name CRC correction is still required in 0.2.3 and is carried over.
+- Report the bridge as `0.2.3-port.1` and the photo bridge as `0.2.3-photo.5.6`. All participants need the same package.
+- The v1.33.0 port to NightCoop 0.2.3 has been checked statically and by compile only. The native recipe passes its 21 structural checks and the scripts compile with zero errors with WEAVE 1.7.0, in standard mode, and in a minimal standard setup without RedFunctions. It has not been run in game or in co-op yet. The in-game results for this bridge so far come from v1.32.x on NightCoop 0.2.2.
+
 ## v1.32.3 / source v5.8 / NightCoop 0.2.2 / Equipment-EX 1.3.3 / WEAVE 1.7.0
 
 - Merge WEAVE 1.7.0's `EquipmentEx.Global.reds` additions into the bridge Global. The bridge Global now imports `RedFunctions.Api0_17_0` and applies the `RedFunctions.Game250` guard on `HasLongSleeves`, both behind `ModuleExists` checks so standard installations without RedFunctions still compile with the guards off.
