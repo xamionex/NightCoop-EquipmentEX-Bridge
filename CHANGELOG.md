@@ -1,5 +1,15 @@
 # Changelog
 
+## v1.33.1 / source v5.8 / NightCoop 0.2.3 / Equipment-EX 1.3.3 / WEAVE 1.7.0
+
+- Make bridge diagnostics silent by default. Without an opt-in flag the CET module does not print to the console or open, create or write `photo-receiver.log`, and the REDS bridge skips building its diagnostic report strings on each photo apply pass.
+- Enable verbose diagnostics by creating an empty `debug.flag` file next to `bin/x64/plugins/cyber_engine_tweaks/mods/NightCoopPhotoHairClock/init.lua` and restarting or reloading the mod. While the file exists, the v5.6 console output and `photo-receiver.log` lines return, including the 15-second SDK delivery statistics and per-actor apply reports.
+- The REDS apply path takes a per-actor verbose setting from that flag. When quiet, report-only work is skipped; slot planning, attachment repair, rollback, pose-edit refresh and transaction behavior are unchanged.
+- Remove the one-time `NightCoopSdk.Log` registration message and the received-photo `SetupInventory` `FTLog` lines.
+- Wire protocol, registration identifiers (`0.2.3-port.1`, `0.2.3-photo.5.6`) and peer compatibility are unchanged from v1.33.0.
+- The v1.33.1 scripts compile with zero errors with WEAVE 1.7.0, in standard mode, and in a minimal standard setup without RedFunctions. The Lua protocol, pose-refresh and debug-gate checks pass. This release has not been run in game or in co-op yet; the in-game results for this bridge so far come from v1.32.x on NightCoop 0.2.2.
+- An existing `photo-receiver.log` from an older version is not deleted by the package and can be removed manually.
+
 ## v1.33.0 / source v5.8 / NightCoop 0.2.3 / Equipment-EX 1.3.3 / WEAVE 1.7.0
 
 - Port the native patch to NightCoop 0.2.3-beta (game 2.51). Input SHA256 `278F6BD3...`, patched SHA256 `E4103110...`, patched size `32178688` bytes.

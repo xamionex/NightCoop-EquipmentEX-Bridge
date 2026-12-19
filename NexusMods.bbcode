@@ -3,7 +3,7 @@ An unofficial compatibility patch for Equipment-EX and NightCoop.
 
 It makes the outfit Equipment-EX has configured visible on the other player, preserves the full item identity and extra-slot placement, and adds the photo-mode handling needed for remote characters.
 
-Current release: [b]v1.33.0[/b] for [b]Cyberpunk 2077 2.51[/b], [b]NightCoop 0.2.3-beta[/b], [b]Equipment-EX 1.3.3[/b] and optional [b]WEAVE 1.7.0[/b] (1.6.4 also supported).
+Current release: [b]v1.33.1[/b] for [b]Cyberpunk 2077 2.51[/b], [b]NightCoop 0.2.3-beta[/b], [b]Equipment-EX 1.3.3[/b] and optional [b]WEAVE 1.7.0[/b] (1.6.4 also supported).
 The photo path is [b]Photo Slot Recovery v5.7[/b] on the REDS side and [b]v5.6[/b] on the Lua side.
 
 [size=4][b]What it does[/b][/size]
@@ -20,6 +20,7 @@ The photo path is [b]Photo Slot Recovery v5.7[/b] on the REDS side and [b]v5.6[/
 - Includes the PsyVisor first-person visibility correction.
 - Guards delayed outfit callbacks so removed items do not return.
 - Works with standard Equipment-EX and with WEAVE's Equipment-EX override.
+- Keeps diagnostics off by default; enable them with an empty [code]debug.flag[/code] file next to the controller's [code]init.lua[/code].
 
 It does not send clothing meshes or textures between computers.
 Every player needs the same NightCoop build, bridge version, Equipment-EX setup and matching cosmetic mods.
@@ -44,7 +45,7 @@ Check the conflict rules and deploy again.
 1. Fully close Cyberpunk 2077.
 2. Install NightCoop 0.2.3-beta, Equipment-EX 1.3.3 and ArchiveXL first. Install WEAVE 1.7.0 first if you use it.
 3. Disable older versions of this bridge, older photo-slot packages and any older ArchiveXL package.
-4. Install the v1.33.0 ZIP, enable it and deploy. In the FOMOD choose:
+4. Install the v1.33.1 ZIP, enable it and deploy. In the FOMOD choose:
   - [b]Standard Equipment-EX (no WEAVE)[/b] if WEAVE is not installed. This installs the bridge [b]EquipmentEx.reds[/b].
   - [b]WEAVE installed[/b] if WEAVE is installed. This leaves WEAVE's [b]EquipmentEx.reds[/b] in place.
 5. Resolve conflicts so this bridge wins:
@@ -80,9 +81,13 @@ Do not replace your other settings:
 photo_double_place = off
 photo_double_respawn = off[/code]
 
+[size=4][b]Logging[/b][/size]
+
+Bridge diagnostics are off by default. v1.33.1 prints nothing to the CET console and does not create or write [code]photo-receiver.log[/code]. To enable verbose logs, create an empty file named [code]debug.flag[/code] next to [b]bin\x64\plugins\cyber_engine_tweaks\mods\NightCoopPhotoHairClock\init.lua[/b] and restart the game or reload the mod. Remove [code]debug.flag[/code] and restart or reload to disable logging again. An existing [code]photo-receiver.log[/code] from an older version is not deleted automatically.
+
 [b][size=4]Status and known issues[/size][/b]
 
-The v1.33.0 port to NightCoop 0.2.3 has been checked statically and by compile only. The native recipe passes its 21 structural checks and the scripts compile with zero errors with WEAVE 1.7.0, in standard mode, and in a minimal standard setup without RedFunctions. It has not been run in game or in co-op yet. The in-game results for this bridge so far come from v1.32.x on NightCoop 0.2.2.
+The v1.33.0 port to NightCoop 0.2.3 and the v1.33.1 logging change have been checked statically and by compile only. The native recipe passes its 21 structural checks and the scripts compile with zero errors with WEAVE 1.7.0, in standard mode, and in a minimal standard setup without RedFunctions. The Lua protocol, pose-refresh and debug-gate checks pass. It has not been run in game or in co-op yet. The in-game results for this bridge so far come from v1.32.x on NightCoop 0.2.2.
 The bridge Global must win the EquipmentEx.Global.reds conflict over both Equipment-EX and WEAVE.
 
 This remains an experimental community patch:

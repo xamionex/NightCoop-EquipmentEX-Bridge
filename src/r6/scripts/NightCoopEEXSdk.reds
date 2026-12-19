@@ -11,7 +11,6 @@ public class NightCoopEEXPortRegistration extends ScriptableService {
                 NightCoopSdk.HookDeclare("eulaliaworks.eex_bridge", "PlayerPuppet", "OnDriverCombatCameraChange", 2);
                 NightCoopSdk.HookDeclare("eulaliaworks.eex_bridge", "PhotoModePlayerEntityComponent", "SetupInventory", 2);
                 NightCoopSdk.HookDeclare("eulaliaworks.eex_bridge", "PhotoModePlayerEntityComponent", "OnItemAddedToSlot", 2);
-                NightCoopSdk.Log("eulaliaworks.eex_bridge", 1, "0.2.3 port registered: configured item IDs, EX slots, WEAVE-compatible outfit access and local vehicle refresh; photo slot recovery v5.7 retained; 0.2.3 port requires co-op validation.");
             }
         }
     }

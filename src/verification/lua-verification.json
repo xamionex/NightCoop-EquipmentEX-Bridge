@@ -1,9 +1,10 @@
 {
   "success": true,
   "lua_runtime": "LuaJIT 2.1",
-  "checks": 21,
+  "checks": 35,
   "failures": 0,
   "modules": [
+    "bin/x64/plugins/cyber_engine_tweaks/mods/NightCoopPhotoHairClock/init.lua",
     "bin/x64/plugins/cyber_engine_tweaks/mods/NightCoopPhotoHairClock/protocol.lua",
     "bin/x64/plugins/cyber_engine_tweaks/mods/NightCoopPhotoHairClock/pose_refresh.lua"
   ],
@@ -14,10 +15,15 @@
     "duplicate_item",
     "zero_length",
     "oversize_payload",
+    "candidate_choice",
     "quiet_gate",
     "token_generation",
     "stale_sequence",
-    "two_pass_refresh"
+    "two_pass_refresh",
+    "debug_flag_off",
+    "debug_flag_on"
   ],
-  "runtime_game_tested": true
+  "runtime_game_tested": false,
+  "date": "2026-12-19",
+  "runtime_game_tested_note": "LuaJIT verification only; live co-op results remain from v1.32.x on NightCoop 0.2.2."
 }

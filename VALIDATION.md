@@ -24,12 +24,14 @@
 - Full installed set with WEAVE 1.7.0 and the bridge Global: zero errors.
 - Full installed set with the bridge `EquipmentEx.reds` and without WEAVE: zero errors.
 - Minimal standard set with Codeware, ArchiveXL and TweakXL, without WEAVE or RedFunctions: zero errors.
+- v1.33.1 re-check after the logging changes: the same three configurations each compiled with `Compilation complete` and zero errors.
 - No 0.2.3 build has been run in game yet. The runtime sections below are from NightCoop 0.2.2.
 
 ## Lua checks
 
-- LuaJIT 2.1 exercised the actual `protocol.lua` and `pose_refresh.lua` modules: 21 checks, 0 failures.
-- Covered encode/decode roundtrip, malformed payloads, duplicate slots, duplicate items, zero lengths, oversize payload, quiet gate, token generation, stale-sequence rejection and two-pass refresh scheduling.
+- LuaJIT 2.1 exercised the actual `protocol.lua`, `pose_refresh.lua` and `init.lua` modules: 35 checks, 0 failures.
+- Protocol and pose refresh covered encode/decode roundtrip, malformed payloads, duplicate slots, duplicate items, zero lengths, oversize payload, candidate selection, quiet gate, token generation, stale-sequence rejection and two-pass refresh scheduling.
+- The debug gate covered `init.lua` with and without `debug.flag`: without the flag there is no print, no `photo-receiver.log` open or write and the tracked actor receives the false verbose setting; with the flag the startup message is printed, `photo-receiver.log` is opened in append mode and the tracked actor receives the true verbose setting.
 
 ## WEAVE compile test
 

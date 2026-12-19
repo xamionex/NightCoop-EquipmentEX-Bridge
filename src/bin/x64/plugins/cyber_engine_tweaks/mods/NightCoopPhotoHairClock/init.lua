@@ -5,14 +5,37 @@ local ID, CHANNEL = 'eulaliaworks.eex_photo', 1
 local M = {elapsed = 0, wallStart = os.time(), nextPoll = 0, actors = {}, snapshots = {}, edits = {}, registered = false, nextSend = 0, nextStats = 0, incoming = 0, messages = 0, accepted = 0, errors = {}}
 M.sourceEdits = R.new(M.wallStart)
 local reason
+local function debugEnabled()
+  local source = ''
+  if debug and debug.getinfo then
+    local info = debug.getinfo(1, 'S')
+    source = info and info.source or ''
+  end
+  if source:sub(1, 1) == '@' then source = source:sub(2) end
+  local scriptDir = source:match('^(.*[\\/])') or ''
+  for _, path in ipairs({scriptDir .. 'debug.flag', 'debug.flag'}) do
+    local flag = io.open(path, 'r')
+    if flag then flag:close(); return true end
+  end
+  return false
+end
+-- Create an empty debug.flag next to this file to enable verbose logging.
+local DEBUG = debugEnabled()
 local function log(message)
+  if not DEBUG then return end
   print('[PhotoReceiver v5.6] ' .. message)
   local f = io.open('photo-receiver.log', 'a')
   if f then f:write(os.date('%Y-%m-%d %H:%M:%S'), ' v5.6 ', message, '\n'); f:close() end
 end
 local function protect(key, fn)
   local ok, result = pcall(fn)
-  if not ok and M.errors[key] ~= tostring(result) then M.errors[key] = tostring(result); log(key .. ': ' .. tostring(result)) end
+  if not ok then
+    local text = tostring(result)
+    if M.errors[key] ~= text then
+      M.errors[key] = text
+      if DEBUG then log(key .. ': ' .. text) end
+    end
+  end
   return ok, result
 end
 local function release(entry)
@@ -25,7 +48,11 @@ local function track(actor)
   if not IsDefined(actor) then return end
   local id = actor:GetEntityID()
   local key = tostring(id.hash)
-  if not M.actors[key] then M.actors[key] = {id = id, start = M.elapsed, refresh = M.elapsed, settled = true}; log('Photo component attached ' .. key) end
+  if not M.actors[key] then
+    protect('verbose mode', function() actor:NightCoopPhotoSetVerbose(DEBUG) end)
+    M.actors[key] = {id = id, start = M.elapsed, refresh = M.elapsed, settled = true}
+    if DEBUG then log('Photo component attached ' .. key) end
+  end
 end
 local function sourcePayload()
   local player = Game.GetPlayer()
@@ -49,7 +76,7 @@ local function receive()
         if pulse then
           M.edits[peer] = pulse
           for _, entry in pairs(M.actors) do entry.refresh = math.min(entry.refresh, M.elapsed + R.SETTLE) end
-          log('Received photo edit from peer ' .. peer .. '; attachment refresh scheduled')
+          if DEBUG then log('Received photo edit from peer ' .. peer .. '; attachment refresh scheduled') end
         end
       elseif channel == CHANNEL then
         local values = P.decode(payload)
@@ -60,7 +87,7 @@ local function receive()
           local previous = M.snapshots[peer]
           M.snapshots[peer] = {values = typed, payload = payload, count = #values / 2}
           if not previous or previous.payload ~= payload then
-            log('Received exact slot map from peer ' .. peer .. ': ' .. (#values / 2) .. ' EX items')
+            if DEBUG then log('Received exact slot map from peer ' .. peer .. ': ' .. (#values / 2) .. ' EX items') end
             -- EEX rebuilds the photo puppet's slots in several steps. Wait a
             -- short quiet window so the partner sees the settled outfit once.
             for _, entry in pairs(M.actors) do
@@ -68,7 +95,7 @@ local function receive()
               entry.settled = true
             end
           end
-        else log('Rejected malformed slot payload from peer ' .. peer) end
+        else if DEBUG then log('Rejected malformed slot payload from peer ' .. peer) end end
       end
       end
     end
@@ -88,7 +115,7 @@ local function updateActors()
       if not entry.clock then
         actor:SetIndividualTimeDilation(reason, 1.0, -1.0, CName.new('None'), CName.new('None'), true, true)
         entry.clock = true
-        log('Actor-only simulation clock enabled ' .. key .. '; global freeze unchanged')
+        if DEBUG then log('Actor-only simulation clock enabled ' .. key .. '; global freeze unchanged') end
       end
       if M.elapsed < entry.refresh then return end
       entry.refresh = M.elapsed + 2
@@ -103,32 +130,38 @@ local function updateActors()
       -- Do not treat one received map as the only player in a larger session.
       local peer = (#candidates == active) and P.choose(candidates) or nil
       if not peer then
-        if not entry.waitLogged then log('Actor ' .. key .. ': waiting for an unambiguous peer slot map'); entry.waitLogged = true end
+        if not entry.waitLogged then
+          entry.waitLogged = true
+          if DEBUG then log('Actor ' .. key .. ': waiting for an unambiguous peer slot map') end
+        end
         return
       end
       local settled = entry.settled == true
       entry.settled = false
       if R.due(entry, M.edits[peer], M.elapsed) then
         if actor:NightCoopPhotoInvalidateAttachments() then
-          log('Actor ' .. key .. ' peer ' .. peer .. ': refreshing attachments after photo edit')
+          if DEBUG then log('Actor ' .. key .. ' peer ' .. peer .. ': refreshing attachments after photo edit') end
         end
       end
       local source = Game.FindEntityByID(NightCoopSdk.PartnerBody(peer))
       local report
       if IsDefined(source) then
         if settled then
-          report = tostring(actor:NightCoopPhotoApplySlotsSettled(M.snapshots[peer].values, source))
+          report = actor:NightCoopPhotoApplySlotsSettled(M.snapshots[peer].values, source)
         else
-          report = tostring(actor:NightCoopPhotoApplySlots(M.snapshots[peer].values, source))
+          report = actor:NightCoopPhotoApplySlots(M.snapshots[peer].values, source)
         end
       else
         if settled then
-          report = tostring(actor:NightCoopPhotoApplySlotsSettled(M.snapshots[peer].values))
+          report = actor:NightCoopPhotoApplySlotsSettled(M.snapshots[peer].values)
         else
-          report = tostring(actor:NightCoopPhotoApplySlots(M.snapshots[peer].values))
+          report = actor:NightCoopPhotoApplySlots(M.snapshots[peer].values)
         end
       end
-      if report ~= entry.report then entry.report = report; log('Actor ' .. key .. ' peer ' .. peer .. ': ' .. report) end
+      if DEBUG then
+        report = tostring(report)
+        if report ~= entry.report then entry.report = report; log('Actor ' .. key .. ' peer ' .. peer .. ': ' .. report) end
+      end
     end)
   end
 end
@@ -153,7 +186,7 @@ registerForEvent('onInit', function()
       if M.actors[key] then release(M.actors[key]); M.actors[key] = nil end
     end
   end) end)
-  log('v5.6 active: exact slots, remote-photo clock, debounced photo-edit attachment recovery. Install v5.6 on both PCs.')
+  if DEBUG then log('v5.6 active: exact slots, remote-photo clock, debounced photo-edit attachment recovery. Install v5.6 on both PCs.') end
 end)
 registerForEvent('onUpdate', function(delta)
   M.elapsed = math.max(M.elapsed + math.max(0, delta or 0), os.difftime(os.time(), M.wallStart))
@@ -164,7 +197,7 @@ registerForEvent('onUpdate', function(delta)
       if NightCoopSdk.Version() <= 0 then return end
       M.registered = NightCoopSdk.RegisterMod(ID, 'Equipment-EX photo slot bridge', '0.2.3-photo.5.6', 1, 257)
       if not M.registered then return end
-      log('SDK channel registered')
+      if DEBUG then log('SDK channel registered') end
     end
     if not NightCoopSdk.InSession() then
       for _, entry in pairs(M.actors) do release(entry) end
@@ -181,7 +214,7 @@ registerForEvent('onUpdate', function(delta)
     end
     if M.elapsed >= M.nextStats then
       M.nextStats = M.elapsed + 15
-      log('SDK delivery: events ' .. M.incoming .. '; messages ' .. M.messages .. '; accepted slot maps ' .. M.accepted)
+      if DEBUG then log('SDK delivery: events ' .. M.incoming .. '; messages ' .. M.messages .. '; accepted slot maps ' .. M.accepted) end
     end
     local payload = sourcePayload()
     if payload and (payload ~= M.lastSent or M.elapsed >= M.nextSend) then

@@ -559,11 +559,12 @@ private final func NightCoopPhotoIsHeadSlot(slot: TweakDBID) -> Bool {
 }
 
 @addMethod(GameObject)
-private final func NightCoopPhotoApplyHeadgearAppearances(allowed: array<TweakDBID>, transactions: ref<TransactionSystem>) -> String {
+private final func NightCoopPhotoApplyHeadgearAppearances(allowed: array<TweakDBID>, transactions: ref<TransactionSystem>, verbose: Bool) -> String {
     let report = "";
     for slot in allowed {
         if this.NightCoopPhotoIsHeadSlot(slot) && IsDefined(transactions.GetItemInSlot(this, slot)) {
-            report += s" [\(TDBID.ToStringDEBUG(slot)) \(this.NightCoopPhotoSetTppAppearance(slot, transactions))]";
+            let state = this.NightCoopPhotoSetTppAppearance(slot, transactions);
+            if verbose { report += s" [\(TDBID.ToStringDEBUG(slot)) \(state)]"; }
         }
     }
     return report;
@@ -675,6 +676,14 @@ private final func NightCoopPhotoClearUndeclared(allowed: array<TweakDBID>, decl
     return removed;
 }
 
+@addField(GameObject)
+private let m_nightCoopPhotoVerbose: Bool;
+
+@addMethod(GameObject)
+public final func NightCoopPhotoSetVerbose(verbose: Bool) {
+    this.m_nightCoopPhotoVerbose = verbose;
+}
+
 @addMethod(GameObject)
 public final func NightCoopPhotoApplySlots(snapshot: array<TweakDBID>, opt source: ref<GameObject>) -> String {
     return this.NightCoopPhotoApplySlotsInternal(snapshot, source, false);
@@ -687,6 +696,7 @@ public final func NightCoopPhotoApplySlotsSettled(snapshot: array<TweakDBID>, op
 
 @addMethod(GameObject)
 private final func NightCoopPhotoApplySlotsInternal(snapshot: array<TweakDBID>, opt source: ref<GameObject>, settled: Bool) -> String {
+    let verbose = this.m_nightCoopPhotoVerbose;
     if !this.NightCoopIsReceivedPhoto() { return "excluded: not a received photo actor"; }
     if ArraySize(snapshot) > 108 || ArraySize(snapshot) % 2 != 0 { return "rejected: snapshot size"; }
     let outfit = OutfitSystem.GetInstance(this.GetGame());
@@ -700,7 +710,7 @@ private final func NightCoopPhotoApplySlotsInternal(snapshot: array<TweakDBID>, 
     if !transactions.GetItemList(this, inventory) { return "waiting: photo inventory"; }
     this.NightCoopPhotoCacheSourceHead(source, transactions);
     let sourceSlots = "";
-    if IsDefined(source) {
+    if verbose && IsDefined(source) {
         let sourcePuppet = source as ScriptedPuppet;
         if IsDefined(sourcePuppet) {
             let sourceRecord = sourcePuppet.GetRecord();
@@ -731,7 +741,7 @@ private final func NightCoopPhotoApplySlotsInternal(snapshot: array<TweakDBID>, 
         ArrayPush(declaredRecords, record);
         if !ArrayContains(allowed, slot) || !IsDefined(TweakDBInterface.GetClothingRecord(record)) {
             ignored += 1;
-            unavailableDetails += s" [unavailable slot/item: \(TDBID.ToStringDEBUG(slot)) -> \(TDBID.ToStringDEBUG(record))]";
+            if verbose { unavailableDetails += s" [unavailable slot/item: \(TDBID.ToStringDEBUG(slot)) -> \(TDBID.ToStringDEBUG(record))]"; }
         } else {
             let receivedID = ItemID.None();
             for data in inventory {
@@ -756,14 +766,15 @@ private final func NightCoopPhotoApplySlotsInternal(snapshot: array<TweakDBID>, 
                     ArrayPush(ids, receivedID);
                 } else {
                     deferred += 1;
-                    unavailableDetails += s" [waiting for received inventory: \(TDBID.ToStringDEBUG(record))]";
+                    if verbose { unavailableDetails += s" [waiting for received inventory: \(TDBID.ToStringDEBUG(record))]"; }
                 }
             }
         }
         i += 2;
     }
     if ArraySize(snapshot) > 0 && ArraySize(slots) == 0 {
-        return s"waiting: no ready local clothing entries; unavailable \(ignored); deferred \(deferred)\(unavailableDetails)";
+        if verbose { return s"waiting: no ready local clothing entries; unavailable \(ignored); deferred \(deferred)\(unavailableDetails)"; }
+        return "";
     }
 
     let sourceRecords: array<TweakDBID>;
@@ -805,7 +816,7 @@ private final func NightCoopPhotoApplySlotsInternal(snapshot: array<TweakDBID>, 
                 ids[i] = previewData.GetID();
                 ready = state;
             } else {
-                details += s" [proxy not ready: \(TDBID.ToStringDEBUG(sourceRecords[i]))]";
+                if verbose { details += s" [proxy not ready: \(TDBID.ToStringDEBUG(sourceRecords[i]))]"; }
             }
         }
         ArrayPush(proxies, ready);
@@ -856,19 +867,21 @@ private final func NightCoopPhotoApplySlotsInternal(snapshot: array<TweakDBID>, 
             if IsDefined(current) && !(IsDefined(state)
                 && Equals(ItemID.GetTDBID(current.GetItemID()), state.original)) {
                 conflicts += 1;
-                details += s" [occupied: \(TDBID.ToStringDEBUG(slots[i])) -> \(TDBID.ToStringDEBUG(sourceRecords[i]))]";
+                if verbose { details += s" [occupied: \(TDBID.ToStringDEBUG(slots[i])) -> \(TDBID.ToStringDEBUG(sourceRecords[i]))]"; }
             } else {
                 if IsDefined(state) && state.submitted {
-                    details += s" [proxy pending: \(TDBID.ToStringDEBUG(sourceRecords[i]))]";
+                    if verbose { details += s" [proxy pending: \(TDBID.ToStringDEBUG(sourceRecords[i]))]"; }
                 } else {
                     if transactions.AddItemToSlot(this, slots[i], ids[i], true) {
                         moved += 1;
                         if IsDefined(state) { state.submitted = true; }
                     } else {
                         failed += 1;
-                        let recordSlots = TweakDBInterface.GetForeignKeyArray((this as ScriptedPuppet).GetRecord().GetRecordID() + t".attachmentSlots");
-                        let placements = TweakDBInterface.GetForeignKeyArray(records[i] + t".placementSlots");
-                        details += s" [attach rejected: \(TDBID.ToStringDEBUG(sourceRecords[i])) -> \(TDBID.ToStringDEBUG(slots[i])); slot registered=\(ArrayContains(recordSlots, slots[i])); placement allowed=\(ArrayContains(placements, slots[i]))]";
+                        if verbose {
+                            let recordSlots = TweakDBInterface.GetForeignKeyArray((this as ScriptedPuppet).GetRecord().GetRecordID() + t".attachmentSlots");
+                            let placements = TweakDBInterface.GetForeignKeyArray(records[i] + t".placementSlots");
+                            details += s" [attach rejected: \(TDBID.ToStringDEBUG(sourceRecords[i])) -> \(TDBID.ToStringDEBUG(slots[i])); slot registered=\(ArrayContains(recordSlots, slots[i])); placement allowed=\(ArrayContains(placements, slots[i]))]";
+                        }
                     }
                 }
             }
@@ -888,7 +901,7 @@ private final func NightCoopPhotoApplySlotsInternal(snapshot: array<TweakDBID>, 
         if IsDefined(current) && Equals(ItemID.GetTDBID(current.GetItemID()), records[i]) {
             if current.IsVisualSpawnAttached() {
                 visuals += 1;
-            } else {
+            } else if verbose {
                 details += s" [visual missing: \(TDBID.ToStringDEBUG(slots[i])) -> \(TDBID.ToStringDEBUG(sourceRecords[i]))]";
             }
         }
@@ -896,7 +909,7 @@ private final func NightCoopPhotoApplySlotsInternal(snapshot: array<TweakDBID>, 
             if IsDefined(current) && Equals(ItemID.GetTDBID(current.GetItemID()), state.record)
                 && current.IsVisualSpawnAttached() {
                 state.attached = true;
-                details += s" [photo proxy attached: \(TDBID.ToStringDEBUG(state.original))]";
+                if verbose { details += s" [photo proxy attached: \(TDBID.ToStringDEBUG(state.original))]"; }
                 for slot in allowed {
                     if NotEquals(slot, slots[i]) {
                         let originalItem = transactions.GetItemInSlot(this, slot);
@@ -923,13 +936,16 @@ private final func NightCoopPhotoApplySlotsInternal(snapshot: array<TweakDBID>, 
             && Equals(ItemID.GetTDBID(targetItem.GetItemID()), records[oldIndexes[i]])
             && targetItem.IsVisualSpawnAttached();
         if !completed && !IsDefined(transactions.GetItemInSlot(this, oldSlots[i])) {
-            if transactions.AddItemToSlot(this, oldSlots[i], oldIDs[i], true) { rolledBack += 1; }
-            else { details += s" [rollback rejected: \(TDBID.ToStringDEBUG(oldSlots[i]))]"; }
+            if transactions.AddItemToSlot(this, oldSlots[i], oldIDs[i], true) {
+                rolledBack += 1;
+            } else if verbose {
+                details += s" [rollback rejected: \(TDBID.ToStringDEBUG(oldSlots[i]))]";
+            }
         }
         i += 1;
     }
     let headState = this.NightCoopPhotoEnsureHead(transactions);
-    let headgearState = this.NightCoopPhotoApplyHeadgearAppearances(allowed, transactions);
+    let headgearState = this.NightCoopPhotoApplyHeadgearAppearances(allowed, transactions, verbose);
     ArrayClear(this.m_nightCoopPhotoPreviousSlots);
     ArrayClear(this.m_nightCoopPhotoPreviousRecords);
     i = 0;
@@ -944,10 +960,12 @@ private final func NightCoopPhotoApplySlotsInternal(snapshot: array<TweakDBID>, 
         i += 1;
     }
     let declaredDetails = "";
-    i = 0;
-    while i < ArraySize(declaredSlots) {
-        declaredDetails += s" \(TDBID.ToStringDEBUG(declaredSlots[i]))=\(TDBID.ToStringDEBUG(declaredRecords[i]))";
-        i += 1;
+    if verbose {
+        i = 0;
+        while i < ArraySize(declaredSlots) {
+            declaredDetails += s" \(TDBID.ToStringDEBUG(declaredSlots[i]))=\(TDBID.ToStringDEBUG(declaredRecords[i]))";
+            i += 1;
+        }
     }
     if settled {
         // One frame later the new headwear items are readable; set their TPP
@@ -955,6 +973,7 @@ private final func NightCoopPhotoApplySlotsInternal(snapshot: array<TweakDBID>, 
         GameInstance.GetDelaySystem(this.GetGame()).DelayCallback(NightCoopPhotoHeadwearRefresh.Create(this), 1.0 / 60.0, false);
     }
     let meshes = this.NightCoopPhotoRepairMeshes();
+    if !verbose { return ""; }
     return s"SDK exact slots \(ArraySize(slots)); correct \(correct); visuals \(visuals); head \(headState); headgear\(headgearState); \(sourceSlots); meshes \(meshes); moved \(moved); removed \(removed); old removed \(oldRemoved); headwear removed \(headwearRemoved); stale removed \(staleRemoved); settled \(settled); refresh \(refreshed); conflicts \(conflicts); failed \(failed); rollback \(rolledBack); unavailable \(ignored); deferred \(deferred); declared\(declaredDetails)\(details)\(unavailableDetails)";
 }
 

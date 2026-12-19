@@ -72,6 +72,16 @@ photo_double_respawn = off
 If `red4ext/plugins/NightCoop/switches.txt` already exists, merge these lines
 rather than overwriting your personal settings.
 
+## Logging
+
+Bridge diagnostics are off by default. v1.33.1 prints nothing to the CET
+console and does not create or write `photo-receiver.log`. To enable verbose
+logging, create an empty file named `debug.flag` next to
+`bin/x64/plugins/cyber_engine_tweaks/mods/NightCoopPhotoHairClock/init.lua`
+and restart the game or reload the mod. Remove `debug.flag` and restart or
+reload to disable logging again. An existing `photo-receiver.log` from an
+older version is not deleted automatically and can be removed manually.
+
 ## Pinned DLL
 
 The bundled DLL is built from the official NightCoop 0.2.3 2.51 DLL.
@@ -83,5 +93,5 @@ Do not apply this package to NightCoop 2.31 or a different build.
 
 ## Status
 
-The v1.33.0 port to NightCoop 0.2.3 has been checked statically and by compile only. The native recipe passes its 21 structural checks and the scripts compile with zero errors with WEAVE 1.7.0, in standard mode, and in a minimal standard setup without RedFunctions. It has not been run in game or in co-op yet. The in-game results for this bridge so far come from v1.32.x on NightCoop 0.2.2.
+The v1.33.0 port to NightCoop 0.2.3 and the v1.33.1 logging change have been checked statically and by compile only. The native recipe passes its 21 structural checks and the scripts compile with zero errors with WEAVE 1.7.0, in standard mode, and in a minimal standard setup without RedFunctions. The Lua protocol, pose-refresh and debug-gate checks pass. It has not been run in game or in co-op yet. The in-game results for this bridge so far come from v1.32.x on NightCoop 0.2.2.
 The special spider/visor attachment remains experimental.

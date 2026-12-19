@@ -749,9 +749,6 @@ wrappedMethod(isCurrentPlayerObjectCustomizable);
 if this.GetOwner().NightCoopIsReceivedPhoto() {
 if IsDefined(this.fakePuppet) {
 this.fakePuppet.NightCoopMarkReceivedPhotoBody();
-FTLog(s"NightCoop photo setup: marked fake body \(this.fakePuppet.NightCoopPhotoIdentity()) for received photo actor \(this.GetOwner().NightCoopPhotoIdentity())");
-} else {
-FTLog("NightCoop photo setup: received photo actor has no fake body at SetupInventory");
 }
 return;
 }
